@@ -9,7 +9,8 @@ import asyncio, logging, json, os, threading, time, httpx
 from collections import defaultdict
 from dataclasses import dataclass
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends
+from ..resources.errors import ApiError, causes_from
 from fastapi.security import OAuth2PasswordBearer
 
 from ..resources import security
@@ -96,18 +97,21 @@ async def fetch_user_queries(token: str, user_id: str) -> list[DMMQuery]:
                 headers={"Authorization": f"Bearer {token}"},
             )
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"The DMM could not be reached: {exc}") from exc
+        raise ApiError(502, "DMM_UNREACHABLE", "The DMM could not be reached.",
+                       log=f"DMM unreachable: {exc}") from exc
 
     # 404 -> no logs available
     if r.status_code == 404:
         return []
     # Any other DMM error (e.g. 401/403 if it rejects the forwarded token) is reported as a 502 with its status
     if r.is_error:
-        raise HTTPException(status_code=502, detail=f"The DMM returned {r.status_code}: {r.text[:200]}")
+        raise ApiError(424, "DMM_ERROR", "The DMM returned an error.",
+                       causes=causes_from(r, "data-model-management"),
+                       log=f"DMM returned {r.status_code}: {r.text[:200]}")
     try:
         return extract_queries(r.json()["aplogs"])
     except (ValueError, KeyError, TypeError) as exc:
-        raise HTTPException(status_code=502, detail="The DMM returned an unexpected response") from exc
+        raise ApiError(502, "DMM_BAD_RESPONSE", "The DMM returned an unexpected response.") from exc
 
 
 
@@ -201,7 +205,7 @@ async def refresh_user_keywords(user_id: str, token: str, query: str | None = No
     '''
     try:
         result = await _refresh(user_id, token, query)
-    except HTTPException:
+    except ApiError:
         raise   # unknown user: nothing to record
     except Exception:
         _record_outcome(user_id, failed=True)
@@ -240,9 +244,9 @@ async def _refresh(user_id: str, token: str, query: str | None = None) -> dict:
         last = last_processed_at(_require_user(user_id))
         try:
             new_queries = await _fetch_new_queries(user_id, token, last, query)
-        except HTTPException as exc:
-            logger.warning("Keyword refresh of %s: %s", user_id, exc.detail)
-            return result | {"dmm": "error", "detail": exc.detail}
+        except ApiError as exc:
+            logger.warning("Keyword refresh of %s: %s", user_id, exc.log or exc.message)   
+            return result | {"dmm": "error", "detail": exc.message} 
         if not new_queries:
             return result
 
@@ -360,5 +364,5 @@ async def get_generated_keywords(user_id: str, token: str = Depends(oauth2_schem
     result = generate_keywords_from_session(profile, queries=user_queries)
     
     if result is None:
-        raise HTTPException(status_code=502, detail="The LLM could not be reached or returned an invalid response")
+        raise ApiError(502, "LLM_FAILED", "The keywords could not be generated.")
     return {"keywords": result}

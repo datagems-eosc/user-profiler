@@ -7,7 +7,7 @@ ORCID public Api client:
 import re
 
 import httpx
-from fastapi import HTTPException
+from ..resources.errors import ApiError
 
 ORCID_PUBLIC_API = "https://pub.orcid.org/v3.0"
 ORCID_TIMEOUT_SECONDS = 15
@@ -26,7 +26,8 @@ def normalize_orcid_id(value: str) -> str:
             orcid_id = orcid_id[len(prefix):]
     orcid_id = orcid_id.upper()
     if not _ORCID_RE.match(orcid_id):
-        raise HTTPException(status_code=422, detail=f"Not an ORCID iD: '{value}' (expected 0000-0000-0000-0000)")
+       raise ApiError(422, "ORCID_INVALID_ID",
+                       "The ORCID iD is not valid. Expected format: 0000-0000-0000-0000.", "user")
 
     # ISO 7064 MOD 11-2 check digit, see https://support.orcid.org/hc/en-us/articles/360006897674
     digits = orcid_id.replace("-", "")
@@ -35,7 +36,8 @@ def normalize_orcid_id(value: str) -> str:
         total = (total + int(d)) * 2
     check = (12 - total % 11) % 11
     if digits[-1] != ("X" if check == 10 else str(check)):
-        raise HTTPException(status_code=422, detail=f"Not a valid ORCID iD: '{value}' (wrong check digit)")
+        raise ApiError(422, "ORCID_INVALID_ID",
+                       "The ORCID iD is not valid. Expected format: 0000-0000-0000-0000.", "user")
     return orcid_id
 
 
@@ -51,13 +53,15 @@ async def fetch_orcid_profile(orcid_id: str, endpoint: str = "") -> dict:
         async with httpx.AsyncClient(timeout=ORCID_TIMEOUT_SECONDS) as client:
             response = await client.get(url, headers={"Accept": "application/json"})
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"ORCID could not be reached: {exc}") from exc
+        raise ApiError(502, "ORCID_UNREACHABLE", "ORCID could not be reached.",
+                       log=f"ORCID unreachable: {exc}") from exc
 
     if response.status_code == 200:
         return response.json()
     if response.status_code == 404:
-        raise HTTPException(status_code=404, detail=f"ORCID profile not found: '{orcid_id}'")
-    raise HTTPException(status_code=502, detail=f"ORCID returned {response.status_code}")
+        raise ApiError(404, "ORCID_NOT_FOUND", "No ORCID record exists for this iD.", "user")
+    raise ApiError(502, "ORCID_ERROR", "ORCID returned an error.",
+                   log=f"ORCID returned {response.status_code}")
 
 
 def _value(obj, *path):

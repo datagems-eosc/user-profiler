@@ -2,32 +2,7 @@
 Common DataGEMS error format and FastAPI exception handlers.
 
 Every 4XX/5XX response this service returns is a JSON body in the common
-DataGEMS format (datagems-eosc/dg-feature-tracking#9):
-
-    {
-      "source":        "streaming_interval_profiler",   # this component
-      "code":          "DATASET_NOT_PROFILABLE",        # stable, unique per service
-      "visibility":    "user" | "system",               # who the message is for
-      "message":       "…",                              # safe, human-readable
-      "context":       { … },                            # optional extra detail
-      "causes":        [ … ],                            # optional forwarded causes
-      "correlationId": "…"                               # ties the body to the logs
-    }
-
-Rules enforced here:
-  - ALL error responses use this shape, including the ones the framework
-    produces by default (request-validation errors, unknown routes,
-    authentication/authorization failures, unhandled exceptions).
-  - `visibility` is `user` only for messages written for end users (shown by the
-    UI as-is); everything else is `system`.
-  - Internal information never goes in the body, whatever the visibility: no
-    stack traces, no raw exception text, no hosts/URLs, no credentials/tokens,
-    no SQL or file paths. Those are logged under the `correlationId` instead.
-  - Errors from services we call (DMM) are forwarded: we return our own error
-    object and put the upstream status in `causes`, so the initial cause reaches
-    the top without leaking the upstream's internal text.
-
-See the "Error codes" page in the component documentation for the full list.
+DataGEMS format (datagems-eosc/dg-feature-tracking#9)
 """
 
 

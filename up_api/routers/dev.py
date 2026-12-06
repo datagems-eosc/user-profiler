@@ -6,7 +6,8 @@ Endpoints kept for testing only, not used by the UI or the QR:
 '''
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
+from ..resources.errors import ApiError
 
 from ..resources.data_models import UserCreate
 from ..resources.graph_helpers import load_user_profile
@@ -30,10 +31,10 @@ def create_user_with_id(user_id: str, payload: UserCreate):
         if str(uuid.UUID(user_id)) != user_id:
             raise ValueError
     except ValueError:
-        raise HTTPException(status_code=422, detail="user_id must be a lowercase, hyphenated UUID")
+        raise ApiError(422, "INVALID_USER_ID", "user_id must be a lowercase, hyphenated UUID.")
     with _create_lock:
         if load_user_profile(user_id) is not None:
-            raise HTTPException(status_code=409, detail=f"User '{user_id}' already exists")
+            raise ApiError(409, "USER_ALREADY_EXISTS", "A user with this ID already exists.")
         return _create(user_id, payload)
 
 
