@@ -133,6 +133,9 @@ def _respond(request: Request, status: int, code: str, message: str, visibility:
     return JSONResponse(body, status_code=status, headers={**(headers or {}), "X-Correlation-ID": cid})
 
 
+#----------------------------------------------------------------------------
+# FastAPI exception handlers
+#---------------------------------------------------------------------------
 
 
 def register_error_handlers(app: FastAPI) -> None:
