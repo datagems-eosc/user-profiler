@@ -124,7 +124,11 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException):
         # framework errors (unknown route, 405, OAuth2 scheme...): generic text, never exc.detail
-        phrase = HTTPStatus(exc.status_code).phrase
+        try:
+            phrase = HTTPStatus(exc.status_code).phrase
+        except ValueError:
+            prhase = "Unknown HTTP error"
+            
         return _respond(request, exc.status_code, f"HTTP_{exc.status_code}", phrase, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)

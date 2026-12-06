@@ -26,7 +26,7 @@ def normalize_orcid_id(value: str) -> str:
             orcid_id = orcid_id[len(prefix):]
     orcid_id = orcid_id.upper()
     if not _ORCID_RE.match(orcid_id):
-       raise ApiError(422, "ORCID_INVALID_ID",
+        raise ApiError(422, "ORCID_INVALID_ID",
                        "The ORCID iD is not valid. Expected format: 0000-0000-0000-0000.", "user")
 
     # ISO 7064 MOD 11-2 check digit, see https://support.orcid.org/hc/en-us/articles/360006897674

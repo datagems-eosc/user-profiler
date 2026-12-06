@@ -173,7 +173,7 @@ async def _fetch_new_queries(user_id: str, token: str, last, query: str | None) 
         - list[DMMQuery]: the new queries
 
     Raises:
-        - HTTPException (502): DMM cannot be reached or returns an error
+        - ApiError (502): DMM cannot be reached or returns an error
     '''
 
     # try to fetch 
@@ -232,7 +232,7 @@ async def _refresh(user_id: str, token: str, query: str | None = None) -> dict:
             - refreshed (list[str]): keywords already present
 
     Raises:
-        - HTTPException (404): user does not exist 
+        - ApiError (404): user does not exist 
     '''
     
     # result initialization
