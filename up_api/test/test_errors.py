@@ -54,6 +54,8 @@ def test_invalid_orcid(client):
 
 
 def test_dmm_unreachable(client, monkeypatch):
+    # the dev endpoints are admin-only: give the fake token an admin role
+    app.dependency_overrides[security.require_app_scope] = lambda: CLAIMS | {"realm_access": {"roles": ["dg_admin"]}}
     monkeypatch.setattr(keywords, "DMM_URL", "http://127.0.0.1:9")
     check(client.get(f"/user/{UID}/queries_test", headers={"Authorization": "Bearer x"}),
           502, "DMM_UNREACHABLE", "system")
