@@ -53,5 +53,5 @@ protected = [Depends(security.require_app_scope)]
 #   - user before dev:     POST /user/me vs POST /user/{user_id}
 app.include_router(keywords.router, dependencies=protected)
 app.include_router(user.router, dependencies=protected)
-app.include_router(dev.router, dependencies=protected)
+app.include_router(dev.router,  dependencies=protected + security.ADMIN_ONLY) # administrator only endpoints
 app.include_router(security.router, prefix="/api/v1")
