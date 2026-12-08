@@ -271,7 +271,7 @@ def remove_my_orcid(claims: dict = Depends(security.require_app_scope)):
 #   limited to administrators or the user itself
 #=========================================
 
-@router.get("/users", dependencies=security.SELF_OR_ADMIN, summary="List all users")
+@router.get("/users", dependencies=security.ADMIN_ONLY, summary="List all users")
 def get_users():
     users = list_users()
     return {"count": len(users), "users": users}
