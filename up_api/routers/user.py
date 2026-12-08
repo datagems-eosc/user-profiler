@@ -268,31 +268,34 @@ def remove_my_orcid(claims: dict = Depends(security.require_app_scope)):
 
 #=========================================
 # /{user_id} endpoint
+#   limited to administrators or the user itself
 #=========================================
 
-@router.get("/users", summary="List all users")
+@router.get("/users", dependencies=security.ADMIN_ONLY, summary="List all users")
 def get_users():
     users = list_users()
     return {"count": len(users), "users": users}
 
 
-@router.get("/user/{user_id}", summary="Retrieve a user by ID")
+@router.get("/user/{user_id}", dependencies=security.ADMIN_ONLY, summary="Retrieve a user by ID")
 def get_user(user_id: str):
     return _require_user(user_id)
 
 
-@router.get("/user/{user_id}/profile", summary="Retrieve a portable interest profile for cross-service consumption")
+@router.get("/user/{user_id}/profile", dependencies=security.ADMIN_ONLY, 
+            summary="Retrieve a portable interest profile for cross-service consumption")
 def get_user_interest_profile(user_id: str):
     return build_interest_profile(_require_user(user_id))
 
 
-@router.get("/user/{user_id}/keywords", response_model=KeywordList,
+@router.get("/user/{user_id}/keywords", response_model=KeywordList, dependencies=security.ADMIN_ONLY,
             summary="List all keywords with their current weight, including expired ones")
 def get_user_keywords(user_id: str):
     return {"keywords": weighted_keywords(_require_user(user_id))}
 
 
-@router.post("/user/{user_id}/keywords", summary="Append session keywords, refreshing the ones already present")
+@router.post("/user/{user_id}/keywords", dependencies=security.ADMIN_ONLY, 
+             summary="Append session keywords, refreshing the ones already present")
 def append_user_keywords(user_id: str, payload: KeywordsAppend):
     current = _require_user(user_id)
     current["keywords"], added = append_keywords(current["keywords"], payload.keywords)
@@ -301,12 +304,12 @@ def append_user_keywords(user_id: str, payload: KeywordsAppend):
     return {"added": added, "refreshed": refreshed}
 
 
-@router.patch("/user/{user_id}", summary="Edit an existing user")
+@router.patch("/user/{user_id}",dependencies=security.ADMIN_ONLY, summary="Edit an existing user")
 def edit_user(user_id: str, payload: UserEdit):
     return _apply_edit(_require_user(user_id), payload)
 
 
-@router.delete("/user/{user_id}", status_code=200, summary="Delete a user")
+@router.delete("/user/{user_id}", status_code=200, dependencies=security.ADMIN_ONLY, summary="Delete a user")
 def delete_user(user_id: str):
     _require_user(user_id)
     delete_user_subgraph(user_id)
