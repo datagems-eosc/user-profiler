@@ -40,11 +40,30 @@ HTTP_TIMEOUT_SECONDS = 10.0
 JWKS_CACHE_TTL_SECONDS = int(os.getenv("JWKS_CACHE_TTL_SECONDS", "300"))
 JWT_SIGNING_ALGORITHM = "RS256"
 
+
+# Roles allowed to call this API at all 
+ALLOWED_ROLES: set[str] = {
+    r.strip()
+    for r in os.getenv("OIDC_ALLOWED_ROLES", "dg_user,dg_admin,dg_system").split(",")
+    if r.strip()
+}
+# Roles that can act on other users' profiles
+PRIVILEGED_ROLES: set[str] = {"dg_admin", "dg_system"}
+
+
 _bearer_scheme = HTTPBearer(auto_error=False)
 _jwks_cache = None
 _jwks_cache_expires_at = 0.0
 
 router = APIRouter()
+
+
+def _roles(claims: dict) -> set[str]:
+    """
+    Static realm roles of the token
+    """
+    return set((claims.get("realm_access") or {}).get("roles") or [])
+
 
 
 class AuthTestRequest(BaseModel):
@@ -105,16 +124,47 @@ async def require_valid_token(
 async def require_app_scope(
     token_payload: dict[str, Any] = Depends(require_valid_token),
 ) -> dict[str, Any]:
-    """FastAPI dependency: on top of require_valid_token, checks that one of
+    """
+    FastAPI dependency: on top of require_valid_token, checks that one of
     OIDC_ALLOWED_AUDIENCES is in the token's audience (`aud` can be a string or a list).
-    Raises 403 otherwise."""
+        -> also checks that the token carries at least one DataGEMS role (ALLOWED_ROLES). 
+            --> Raises 403 otherwise
+    """
     aud = token_payload.get("aud", [])
     audiences = aud if isinstance(aud, list) else [aud] if aud else []
 
     if not set(OIDC_ALLOWED_AUDIENCES) & set(audiences):
         raise ApiError(403, "TOKEN_AUDIENCE", "The token is not valid for this service.")
 
+    # Static roles come from the verified token, never from the request
+    if not _roles(token_payload) & ALLOWED_ROLES:
+        raise ApiError(403, "ROLE_MISSING", "The token has no DataGEMS role.")
+
     return token_payload
+
+
+async def require_admin(claims: dict[str, Any] = Depends(require_app_scope)) -> dict[str, Any]:
+    """
+    For operations that are not about the caller's own data
+    """
+    if not _roles(claims) & PRIVILEGED_ROLES:
+        raise ApiError(403, "FORBIDDEN", "This operation requires an administrator.")
+    return claims
+
+
+async def require_self_or_admin(user_id: str, claims: dict[str, Any] = Depends(require_app_scope)) -> dict[str, Any]:
+    """
+    For /user/{user_id}/...:
+        --> the caller must be that user or an admin/system client
+    """
+    if claims.get("sub") != user_id and not _roles(claims) & PRIVILEGED_ROLES:
+        raise ApiError(403, "FORBIDDEN", "You can only access your own profile.", "user")
+    return claims
+
+
+# Ready-to-use `dependencies=` lists for the routers
+ADMIN_ONLY = [Depends(require_admin)]
+SELF_OR_ADMIN = [Depends(require_self_or_admin)]
 
 
 @router.post("/authtest", summary="Check that a bearer token is accepted by this API")

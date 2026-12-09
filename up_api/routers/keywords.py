@@ -335,7 +335,8 @@ def get_my_keywords(tasks: BackgroundTasks,
 #=============================
 # Notify a new query
 
-@router.post("/user/{user_id}/queries", status_code=202, summary="Notify that the user has performed a new query (triggers a refresh)")
+@router.post("/user/{user_id}/queries", status_code=202, dependencies=security.SELF_OR_ADMIN,
+             summary="Notify that the user has performed a new query (triggers a refresh)")
 def notify_query(user_id: str, payload: QueryEvent, tasks: BackgroundTasks,
                  token: str = Depends(oauth2_scheme),
                  claims: dict = Depends(security.require_app_scope)):
@@ -353,7 +354,8 @@ def notify_query(user_id: str, payload: QueryEvent, tasks: BackgroundTasks,
 # Generating user's kewywords
 
 
-@router.get("/user/{user_id}/generate-keywords", summary="Generate keywords from user sessions via LLM")
+@router.get("/user/{user_id}/generate-keywords",  dependencies=security.SELF_OR_ADMIN,
+            summary="Generate keywords from user sessions via LLM")
 async def get_generated_keywords(user_id: str, token: str = Depends(oauth2_scheme)):
     profile = _require_user(user_id)
     
