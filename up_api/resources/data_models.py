@@ -1,4 +1,4 @@
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal, Optional, Any
 import uuid
 from datetime import datetime, timezone
 
@@ -245,4 +245,11 @@ class Message(BaseModel):
 
 class ErrorDetail(BaseModel):
     '''Body of the error responses (FastAPI format)'''
-    detail: str
+    source: str
+    code: str
+    visibility: Literal["user", "system"]
+    message: str
+    context: Optional[dict] = None
+    correlationId: Optional[str] = None
+    causes: Optional[list[dict]] = None
+    detail: Any = Field(None, description="Legacy field: same as message (list of field errors for 422)")

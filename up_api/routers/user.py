@@ -4,9 +4,9 @@ Covers both the token's own user (/user/me) and users by ID (/user/{user_id}).
 '''
 import logging, threading
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
+from ..resources.errors import ApiError, validation_parts
 from fastapi.concurrency import run_in_threadpool
-from fastapi.encoders import jsonable_encoder
 from pydantic import ValidationError
 
 from ..resources import security
@@ -57,9 +57,13 @@ def _save(profile: dict) -> UserProfile:
     """Rewrite the user's whole subgraph from a (modified) profile dict."""
     try:
         updated = UserProfile(**profile)
+        
     except ValidationError as exc:
         # Safety net: the request models should already have rejected this. Nothing has been written yet
-        raise HTTPException(status_code=422, detail=jsonable_encoder(exc.errors(include_url=False))) from exc
+        ctx, detail = validation_parts(exc.errors())
+        raise ApiError(422, "INVALID_PROFILE", "The profile is not valid.", "user",
+                       context={"errors": ctx}, detail=detail) from exc
+    
     delete_user_subgraph(updated.userId)
     build_user_subgraph(updated)
     return updated
@@ -68,7 +72,7 @@ def _save(profile: dict) -> UserProfile:
 def _require_user(user_id: str) -> dict:
     profile = load_user_profile(user_id)
     if profile is None:
-        raise HTTPException(status_code=404, detail=f"No such user: '{user_id}'")
+        raise ApiError(404, "USER_NOT_FOUND", "The user does not exist.", "user")
     return profile
 
 
@@ -146,7 +150,7 @@ def _ensure_user(user_id: str, claims: dict) -> bool:
         if load_user_profile(user_id) is not None:
             return False
         if claims.get("sub") != user_id:
-            raise HTTPException(status_code=404, detail=f"No such user: '{user_id}'")
+            raise ApiError(404, "USER_NOT_FOUND", "The user does not exist.", "user")
         _create(user_id, _user_from_token(claims))
         logger.info("User %s not in the graph: created from the token", user_id)
         return True

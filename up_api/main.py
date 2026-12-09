@@ -8,6 +8,7 @@ from fastapi.responses import RedirectResponse
 from .resources import security
 from .resources.graph_helpers import init_db, close_db
 from .routers import dev, keywords, user
+from .resources.errors import register_error_handlers
 
 # configuring the logger to track the refresh process 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -29,6 +30,9 @@ app = FastAPI(
     root_path=os.getenv("ROOT_PATH", ""),
     lifespan=lifespan,
 )
+
+# handling errors in a uniform way (aacording to the DataGEMS format)
+register_error_handlers(app)
 
 
 @app.get("/", include_in_schema=False)
