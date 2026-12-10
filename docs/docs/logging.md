@@ -23,7 +23,7 @@ The service logs the conditions that are hidden from the caller behind a generic
 | `LLM reply does not match the expected schema: ...` | The LLM replied with JSON of the wrong shape (502 to the caller) |
 | `WARNING: TLS certificate verification for the LLM API is disabled ...` | Printed at startup when `LLM_SSL_VERIFY=false` |
 
-For `generate-keywords` and `queries_test`, DMM errors are not logged separately, as their details are returned to the caller in the 502 response, see [Status & Error Codes](error-codes.md).
+Every error response carries a `correlationId`, also returned in the `X-Correlation-ID` header. Errors with a 5XX or 424 status, such as a DMM error during `generate-keywords` or `queries_test`, are logged at WARNING level with their internal details under that id, which are not returned to the caller. See [Status & Error Codes](error-codes.md).
 
 ## Keyword refresh logs
 

@@ -4,7 +4,7 @@ Key aspects of the Security checklist and practices that DataGEMS services must 
 
 ## Authentication
 
-All endpoints except the Api root (`GET /api/v1`) and the OpenAPI documentation require authentication using Bearer tokens in the form of JWTs (JSON Web Tokens). Clients must include a valid token in the Authorization header of each HTTP request, using the following format:
+All endpoints except the health check (`GET /health`), the Api root (`GET /api/v1`) and the OpenAPI documentation require authentication using Bearer tokens in the form of JWTs (JSON Web Tokens). Clients must include a valid token in the Authorization header of each HTTP request, using the following format:
 
 ```
 Authorization: Bearer <token>
@@ -16,10 +16,11 @@ The service only accepts JWTs issued by the trusted identity provider, the [Data
 2. checks that the issuer *iss* claim matches the configured DataGEMS AAI realm
 3. checks the expiration *exp* claim, to confirm the token is still valid
 4. checks that the audience *aud* claim contains at least one of the allowed audiences. *aud* can be either a single string or a list
+5. checks that the token carries at least one of the allowed DataGEMS realm roles (*realm_access.roles* claim): by default `dg_user`, `dg_admin` or `dg_system`
 
-By default the allowed audiences are `user-profiler` and `query-recommender`. The second one is there because the Query Recommender forwards its caller's token to this service, and the DataGEMS Keycloak configuration does not add `user-profiler` to those tokens yet. It can be removed, through `OIDC_ALLOWED_AUDIENCES`, once it does.
+By default the allowed audiences are `user-profiler` and `query-recommender`. The second one is there because the Query Recommender forwards its caller's token to this service. The DataGEMS `datagems` scope now adds `user-profiler` to the tokens in the development realm, so `query-recommender` can be removed, through `OIDC_ALLOWED_AUDIENCES`, once this is confirmed for all the clients calling through the Query Recommender.
 
-Only if all these checks pass will the request be processed. A missing or invalid token results in `401 Unauthorized`, while a valid token issued for another service results in `403 Forbidden`. If the public keys cannot be fetched from the issuer, the service answers `503 Service Unavailable`. See [Status & Error Codes](error-codes.md).
+Only if all these checks pass will the request be processed. A missing or invalid token results in `401 Unauthorized` (`TOKEN_MISSING`, `TOKEN_INVALID`). A valid token issued for another service results in `403 Forbidden` (`TOKEN_AUDIENCE`), and so does a token without any allowed role (`ROLE_MISSING`). If the public keys cannot be fetched from the issuer, the service answers `503 Service Unavailable` (`JWKS_UNAVAILABLE`). See [Status & Error Codes](error-codes.md).
 
 The public keys are cached in memory for 5 minutes by default, so a key rotation at the issuer can take up to that long to be picked up.
 
@@ -29,9 +30,19 @@ The location of the configuration governing this behaviour is described in the r
 
 ## Authorization
 
-There are currently no per-user permissions within the service. Any caller presenting a valid token with an allowed audience can read, create, edit and delete any profile through the `/user/{user_id}` endpoints. Access to the service should therefore be limited to trusted DataGEMS clients and services.
+Permissions are based on the static DataGEMS realm roles in the verified token, never on anything in the request:
+
+| Endpoints | Allowed callers |
+|---|---|
+| `/user/me` and its sub-paths, `/orcid/{orcid_id}`, `POST /api/v1/authtest` | any authenticated caller (`dg_user`, `dg_admin` or `dg_system`) |
+| `/user/{user_id}` and its sub-paths (`/profile`, `/keywords`, `/queries`, `/generate-keywords`) | the user themselves (the token's subject is `user_id`), or `dg_admin` / `dg_system` |
+| `GET /users` and the development endpoints | `dg_admin` / `dg_system` only |
+
+A caller who is not allowed gets `403 Forbidden` (`FORBIDDEN`). The Query Recommender forwards the user's own token, so its calls about that user pass the owner check.
 
 The `/user/me` endpoints only ever act on the user the token belongs to: the user id is taken from the token's subject (*sub* claim), not from the request. Likewise, a query notification only creates a missing user when the user id is the token's own subject.
+
+Because the service reads a user's queries from the DMM only when the caller is that user or an administrator, it does not rely on the DMM to keep users from reading each other's queries.
 
 ## Personal data
 
@@ -47,7 +58,7 @@ The service does not verify that the iD belongs to the user, though: anyone can 
 
 ## Calls to other services
 
-To extract keywords, the service reads the user's queries from the DMM on behalf of the caller, by forwarding the caller's access token as is. There is no token exchange: the token must also be accepted by the DMM, so its audience must include the DMM as well. If the DMM rejects the token, keyword generation answers 502 with the DMM status code, and the automatic refresh logs the error. For query notifications, the token is the user's own, forwarded by the Query Recommender, and is kept in memory only for the duration of the background refresh.
+To extract keywords, the service reads the user's queries from the DMM on behalf of the caller, by forwarding the caller's access token as is. There is no token exchange: the token must also be accepted by the DMM, so its audience must include the DMM as well. If the DMM rejects the token, keyword generation answers `424 DMM_ERROR` with the DMM's error in `causes`, and the automatic refresh logs the error. For query notifications, the token is the user's own, forwarded by the Query Recommender, and is kept in memory only for the duration of the background refresh.
 
 The caller's token is never sent to the LLM endpoint, which is called with a dedicated service token, nor to ORCID, whose public Api needs no authentication. Only the ORCID iD is sent to ORCID.
 

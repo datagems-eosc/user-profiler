@@ -47,10 +47,10 @@ bash examples/api_examples.sh
 .\examples\api_examples.ps1
 ```
 
-All endpoints except the Api root need an `Authorization: Bearer <token>` header, with an access token retrieved from the DataGEMS AAI service with `user-profiler` (or `query-recommender`) in its audience. For example:
+All endpoints except the health check and the Api root need an `Authorization: Bearer <token>` header, with an access token retrieved from the DataGEMS AAI service with `user-profiler` (or `query-recommender`) in its audience, and a DataGEMS role. Listing users and the development endpoints used by the examples need an administrator (`dg_admin` or `dg_system`); a regular user (`dg_user`) can use the `/user/me` endpoints and their own `/user/{user_id}` endpoints. See [Security](security.md#authorization). For example:
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/users
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/user/me
 ```
 
 ## User interface

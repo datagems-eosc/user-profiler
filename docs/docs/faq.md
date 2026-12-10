@@ -42,8 +42,8 @@ No. The embedded database can only be used by one process at a time, so the serv
 
 ## Known Issues
 
-* There are no per-user permissions: any accepted token can read and change any profile. See [Security](security.md).
 * Writes rewrite the whole user subgraph, so concurrent writes to the same user can overwrite each other. Keyword refreshes of the same user run one at a time, but an edit made while a refresh is waiting for the LLM can still be overwritten by it.
-* `query-recommender` is accepted as an audience as a temporary workaround, until the DataGEMS Keycloak configuration adds `user-profiler` to the tokens the Query Recommender forwards.
+* `query-recommender` is accepted as an audience as a temporary workaround, until it is confirmed that all the tokens the Query Recommender forwards carry `user-profiler` too.
+* The public keys of the DataGEMS AAI are not fetched again when a token is signed with a key the cache does not know yet, so a key rotation can make authentication fail for up to `JWKS_CACHE_TTL_SECONDS`.
 * The user endpoints are served at the root of the service rather than under `/api/v1`, unlike the Api root and the auth test endpoint.
 * `GET /` redirects to `/api/v1` without taking the proxy prefix into account. Behind the DataGEMS ingress, use `/up/api/v1` directly.

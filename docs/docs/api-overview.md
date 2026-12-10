@@ -12,8 +12,11 @@ Note that the user endpoints are served at the root of the service (e.g. `/users
 
 ## Endpoints
 
+Who can call each endpoint depends on the caller's DataGEMS role, as described in [Security](security.md#authorization): any authenticated user for the token's own user, the user themselves or an administrator (`dg_admin`, `dg_system`) for users by id, and administrators only for `GET /users` and the development endpoints.
+
 | Method | Path | Description |
 |---|---|---|
+| GET | `/health` | Health check, with the running version and commit. No authentication |
 | GET | `/api/v1` | Api root: confirms the Api is running. No authentication |
 | POST | `/api/v1/authtest` | Checks that a bearer token is accepted by the service |
 | **Token's own user** | | *For the DataGEMS user interface: the user is the token's subject* |
@@ -42,7 +45,7 @@ Note that the user endpoints are served at the root of the service (e.g. `/users
 | POST | `/user/{user_id}/refresh-keyword_test` | Runs a keyword refresh and waits for its outcome |
 | GET | `/user/{user_id}/queries_test` | The user's queries as read from the DMM |
 
-All endpoints under `/user/{user_id}` answer `404 Not Found` with `{"detail": "No such user: '...'"}` if the user does not exist. The `/user/me` endpoints do the same when the token's subject has no profile yet, except `POST /user/me`, which creates it, and `GET /user/me/keywords`, which answers with the status `no_profile`.
+All endpoints under `/user/{user_id}` answer `404 Not Found` with the code `USER_NOT_FOUND` if the user does not exist (see [Status & Error Codes](error-codes.md)). The `/user/me` endpoints do the same when the token's subject has no profile yet, except `POST /user/me`, which creates it, and `GET /user/me/keywords`, which answers with the status `no_profile`.
 
 ## Token's own user
 

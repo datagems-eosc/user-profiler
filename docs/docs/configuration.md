@@ -54,6 +54,7 @@ See [Keyword refresh](architecture.md#keyword-refresh).
 | `OIDC_JWKS_URL` | `{OIDC_ISSUER_URL}/protocol/openid-connect/certs` | Where the issuer public keys are fetched from |
 | `OIDC_CLIENT_ID` | `user-profiler` | The client id of this service |
 | `OIDC_ALLOWED_AUDIENCES` | `{OIDC_CLIENT_ID},query-recommender` | Comma separated list of audiences: a token is accepted if its *aud* claim contains any of them |
+| `OIDC_ALLOWED_ROLES` | `dg_user,dg_admin,dg_system` | Comma separated list of DataGEMS realm roles: a token is accepted only if its *realm_access.roles* claim contains any of them. Access to other users' profiles and to the administrative endpoints always requires `dg_admin` or `dg_system` |
 | `JWKS_CACHE_TTL_SECONDS` | `300` | How long the public keys are cached, in seconds |
 
 See [Security](security.md) for how these are used.
@@ -65,6 +66,13 @@ See [Security](security.md) for how these are used.
 | `ROOT_PATH` | *(empty)* | The path prefix under which a reverse proxy exposes the service, e.g. `/up`. It is used so that the generated OpenAPI document and the Swagger UI work behind the proxy. The proxy is expected to strip the prefix before forwarding requests |
 
 The Docker image listens on port `5000`. When started locally with `uvicorn up_api.main:app`, the default port is `8000`.
+
+### Version
+
+| Variable | Default | Description |
+|---|---|---|
+| `APP_VERSION` | `dev` | The released version, e.g. `v1.0.1`, reported by `GET /health` and in the OpenAPI document. Set at image build time from the git tag: there is no need to set it in a deployment |
+| `APP_COMMIT` | `unknown` | The git commit the image was built from, reported by `GET /health`. Set at image build time |
 
 ## Example
 

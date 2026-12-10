@@ -10,7 +10,15 @@ The main delivery package for the service is a docker image. The [Dockerfile](ht
 
 A GitHub Action workflow is available to [build and publish](https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/docker-image.yml) the docker image for the service. The action is triggered when a new tag matching `v*` is pushed to the repository. This way, all the images produced are always named and can be traced back to the codebase snapshot that generated them.
 
-The generated docker image is pushed to the GitHub organization Packages using the name of the service repo and the version tag that triggered the execution.
+The generated docker image is pushed to the GitHub organization Packages using the name of the service repo and the version tag that triggered the execution. The tag and the commit are also built into the image, and reported by `GET /health`.
+
+## Release notes
+
+A GitHub Action workflow publishes the [release notes](https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/release-notes.yml) of each version, as a GitHub Release, when a `vX.Y.Z` tag is pushed. It requires a GitHub milestone with the same name as the tag, and fails otherwise. The notes contain the milestone description, the closed issues and pull requests of the milestone grouped by label (`breaking-change`, `enhancement`, `bug`, others), the commits since the previous tag, and the name of the Docker image. The workflow then closes the milestone and opens a new `vNext` milestone for the next release.
+
+A second workflow [assigns to `vNext`](https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/milestone-vnext.yml) the issues closed as completed without a milestone, so that they appear in the next release notes.
+
+See [Versions & Updates](maintenance.md#versions-updates) for the release process.
 
 ## Documentation
 
