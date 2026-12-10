@@ -21,4 +21,9 @@ COPY up_api /app/up_api
 # Sync the project
 RUN uv sync --frozen --no-dev
 
+# Release tag and commit, set by the CI build and reported by GET /health
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
+ENV APP_VERSION=$APP_VERSION APP_COMMIT=$APP_COMMIT
+
 CMD ["uv", "run", "--frozen", "--no-dev", "uvicorn", "up_api.main:app", "--host", "0.0.0.0", "--port", "5000"]

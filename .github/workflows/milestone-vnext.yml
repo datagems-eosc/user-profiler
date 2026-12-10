@@ -1,0 +1,23 @@
+# Issues closed as completed without a milestone go into the open "vNext" milestone,
+# so they end up in the notes of the next release (DataGEMS release QA, section 2).
+name: Assign closed issues to vNext
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  milestone:
+    if: github.event.issue.milestone == null && github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ms=$(gh api "repos/$GITHUB_REPOSITORY/milestones?state=open" --jq '.[] | select(.title=="vNext") | .number')
+          if [ -n "$ms" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/${{ github.event.issue.number }}" -F milestone="$ms"
+          fi

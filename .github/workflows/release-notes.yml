@@ -1,0 +1,78 @@
+# Publishes the GitHub Release of a vX.Y.Z tag, with notes built from the milestone of the same name
+# (DataGEMS release QA, datagems-eosc/dg-feature-tracking#7, option A).
+#
+# Before pushing the tag: rename the open milestone "vNext" to the tag name. Its description becomes
+# the summary at the top of the notes: write there what changed, breaking changes and upgrade notes,
+# and the versions of other components this release needs.
+# This job then lists the closed issues/PRs of the milestone by label, plus the commits since the
+# previous tag, publishes the release, closes the milestone and opens a new "vNext".
+# If the milestone is missing the job fails: create it, then re-run the job (the image build is separate).
+name: Release notes
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # all tags, to find the previous release
+
+      - name: Build the notes from the milestone and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+
+          gh api "repos/$repo/milestones?state=all&per_page=100" \
+            --jq "[.[] | select(.title==\"$TAG\")][0] // empty" > milestone.json
+          if [ ! -s milestone.json ]; then
+            echo "::error::No milestone named $TAG. Rename vNext to $TAG, then re-run this job."
+            exit 1
+          fi
+          ms=$(jq -r .number milestone.json)
+          gh api "repos/$repo/issues?milestone=$ms&state=closed&per_page=100" > items.json
+
+          # $1 = heading, $2 = jq condition on the list of label names
+          section() {
+            lines=$(jq -r ".[] | select([.labels[].name] | $2) | \"- \(.title) (#\(.number))\"" items.json)
+            if [ -n "$lines" ]; then printf '### %s\n%s\n\n' "$1" "$lines"; fi
+          }
+          prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+
+          {
+            summary=$(jq -r '.description // ""' milestone.json)
+            if [ -n "$summary" ]; then printf '%s\n\n' "$summary"; fi
+            section "Breaking changes" 'index("breaking-change")'
+            section "Added"            'index("enhancement")'
+            section "Fixed"            'index("bug")'
+            section "Changed"          '(index("bug") or index("enhancement") or index("breaking-change")) | not'
+            if [ -n "$prev" ]; then
+              printf '### Commits since %s\n' "$prev"
+              git log --no-merges --format='- %s (%h)' "$prev..$TAG"
+              printf '\n'
+            fi
+            printf 'Image: `ghcr.io/datagems-eosc/%s:%s`\n' "$repo" "$TAG"
+          } > notes.md
+          cat notes.md
+
+          if gh release view "$TAG" --repo "$repo" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$repo" --notes-file notes.md
+          else
+            gh release create "$TAG" --repo "$repo" --title "$TAG" --notes-file notes.md --verify-tag
+          fi
+
+          gh api -X PATCH "repos/$repo/milestones/$ms" -f state=closed > /dev/null
+          open_vnext=$(gh api "repos/$repo/milestones?state=open&per_page=100" --jq '[.[] | select(.title=="vNext")] | length')
+          if [ "$open_vnext" = "0" ]; then
+            gh api "repos/$repo/milestones" -f title=vNext > /dev/null
+          fi

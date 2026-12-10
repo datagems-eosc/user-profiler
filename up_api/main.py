@@ -21,9 +21,13 @@ async def lifespan(_: FastAPI):
     close_db()
 
 
+# Release tag and commit, baked into the image by the CI build ("dev" when run locally)
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+APP_COMMIT = os.getenv("APP_COMMIT", "unknown")
+
 app = FastAPI(
     title="User Profiler API",
-    version="1.0.0",
+    version=APP_VERSION,
     openapi_url="/api/v1/openapi.json",
     docs_url="/api/v1/swagger",
     redoc_url="/api/v1/redoc",
@@ -38,6 +42,12 @@ register_error_handlers(app)
 @app.get("/", include_in_schema=False)
 async def home():
     return RedirectResponse(url="/api/v1")
+
+
+@app.get("/health", tags=["health"])
+async def health():
+    """Liveness check with the running version. No token needed."""
+    return {"status": "ok", "version": APP_VERSION, "commit": APP_COMMIT}
 
 
 @app.get("/api/v1")
