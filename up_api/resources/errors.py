@@ -127,7 +127,7 @@ def register_error_handlers(app: FastAPI) -> None:
         try:
             phrase = HTTPStatus(exc.status_code).phrase
         except ValueError:
-            prhase = "Unknown HTTP error"
+            phrase = "Unknown HTTP error"
             
         return _respond(request, exc.status_code, f"HTTP_{exc.status_code}", phrase, headers=exc.headers)
 
