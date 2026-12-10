@@ -1168,6 +1168,12 @@
 <h2 id="output-validation">Output validation<a class="headerlink" href="#output-validation" title="Permanent link">&para;</a></h2>
 <p>As keywords are produced by an LLM, the service does not trust its output. The LLM is asked to reply in a fixed JSON format, constrained with a JSON schema where the endpoint supports it. Every reply is then validated against that format, and the keywords are trimmed and de-duplicated before being returned. Replies that cannot be validated are reported to the caller as a 502 instead of being passed on, or, in the automatic refresh, logged and discarded without changing the profile. Keywords from <code>generate-keywords</code> are only proposals, saved only when explicitly appended to the profile. Keywords from the automatic refresh are saved, but age like any other session keyword, and users can review them through <code>GET /user/me/keywords</code>.</p>
 <h2 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h2>
+<p>Automated tests are in the <code>up_api/test</code> folder of the code repository, and run with <a href="https://docs.pytest.org/">pytest</a> (<code>uv run pytest</code>). They use simulated tokens, so they need neither the DataGEMS AAI nor the DMM or the LLM:</p>
+<ul>
+<li><code>test_authorization.py</code> checks the permissions described in <a href="../security/#authorization">Security</a>: a <code>dg_user</code> on their own and on another user's data, a token without any DataGEMS role or without <code>realm_access</code>, a token for another audience, and the <code>dg_admin</code> and <code>dg_system</code> roles on the user and administrative endpoints</li>
+<li><code>test_errors.py</code> checks that errors follow the common format described in <a href="../error-codes/">Status &amp; Error Codes</a></li>
+</ul>
+<p>The tests are run locally before a release. They are not run automatically on each push yet.</p>
 <p>The end to end example scripts in the <a href="https://github.com/datagems-eosc/user-profiler/tree/main/examples">examples</a> folder exercise the endpoints against a local or deployed instance, starting from and returning to an empty database. They can be used as a smoke test, as shown in <a href="../onboarding/">Onboarding</a>.</p>
 <p>The Streamlit interface described in <a href="../onboarding/">Onboarding</a> can be used for manual, end to end testing, including the DMM and LLM integration and the <code>/user/me</code> endpoints used by the DataGEMS user interface.</p>
 

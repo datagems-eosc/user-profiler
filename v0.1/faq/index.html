@@ -1329,16 +1329,16 @@
 <h2 id="keyword-generation-fails-with-the-dmm-returned-401">Keyword generation fails with "The DMM returned 401"<a class="headerlink" href="#keyword-generation-fails-with-the-dmm-returned-401" title="Permanent link">&para;</a></h2>
 <p>Your token is not accepted by the DMM. As the service forwards your token to the DMM, it needs the DMM audience as well as this service's. The same applies to the automatic refresh, which logs the error instead.</p>
 <h2 id="what-is-the-difference-between-userme-and-useruser_id">What is the difference between <code>/user/me</code> and <code>/user/{user_id}</code>?<a class="headerlink" href="#what-is-the-difference-between-userme-and-useruser_id" title="Permanent link">&para;</a></h2>
-<p><code>/user/me</code> works on the user the token belongs to, and is meant for the DataGEMS user interface: users see and edit their own profile without knowing their id. <code>GET /user/me</code> leaves out keywords and sessions, which <code>GET /user/me/keywords</code> and the interface itself show, and <code>PATCH /user/me</code> cannot change them. <code>/user/{user_id}</code> works on any user and returns everything.</p>
+<p><code>/user/me</code> works on the user the token belongs to, and is meant for the DataGEMS user interface: users see and edit their own profile without knowing their id. The <code>/user/me</code> endpoints leave out keywords and sessions, which <code>GET /user/me/keywords</code> and the interface itself show, and <code>PATCH /user/me</code> cannot change them. <code>/user/{user_id}</code> works on any user and returns everything.</p>
 <h2 id="should-i-use-patch-to-add-keywords">Should I use <code>PATCH</code> to add keywords?<a class="headerlink" href="#should-i-use-patch-to-add-keywords" title="Permanent link">&para;</a></h2>
 <p>No. <code>PATCH /user/{user_id}</code> replaces the whole keyword list. Use <code>POST /user/{user_id}/keywords</code>, which appends new keywords and refreshes the existing ones.</p>
 <h2 id="can-i-run-more-than-one-replica">Can I run more than one replica?<a class="headerlink" href="#can-i-run-more-than-one-replica" title="Permanent link">&para;</a></h2>
 <p>No. The embedded database can only be used by one process at a time, so the service must run as a single replica. See <a href="../datastore/">Data Stores</a>.</p>
 <h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
 <ul>
-<li>There are no per-user permissions: any accepted token can read and change any profile. See <a href="../security/">Security</a>.</li>
 <li>Writes rewrite the whole user subgraph, so concurrent writes to the same user can overwrite each other. Keyword refreshes of the same user run one at a time, but an edit made while a refresh is waiting for the LLM can still be overwritten by it.</li>
-<li><code>query-recommender</code> is accepted as an audience as a temporary workaround, until the DataGEMS Keycloak configuration adds <code>user-profiler</code> to the tokens the Query Recommender forwards.</li>
+<li><code>query-recommender</code> is accepted as an audience as a temporary workaround, until it is confirmed that all the tokens the Query Recommender forwards carry <code>user-profiler</code> too.</li>
+<li>The public keys of the DataGEMS AAI are not fetched again when a token is signed with a key the cache does not know yet, so a key rotation can make authentication fail for up to <code>JWKS_CACHE_TTL_SECONDS</code>.</li>
 <li>The user endpoints are served at the root of the service rather than under <code>/api/v1</code>, unlike the Api root and the auth test endpoint.</li>
 <li><code>GET /</code> redirects to <code>/api/v1</code> without taking the proxy prefix into account. Behind the DataGEMS ingress, use <code>/up/api/v1</code> directly.</li>
 </ul>

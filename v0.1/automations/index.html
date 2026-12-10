@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1059,6 +1070,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1143,7 +1165,11 @@
 <p>The main delivery package for the service is a docker image. The <a href="https://github.com/datagems-eosc/user-profiler/blob/main/Dockerfile">Dockerfile</a> at the root of the code repository builds the Docker image. Dependencies are installed with <a href="https://docs.astral.sh/uv/">uv</a> from the committed <code>uv.lock</code>, so the image always contains the exact dependency versions that were tested. Development tools, such as Streamlit, are left out of the image.</p>
 <h2 id="docker-image-publishing">Docker image publishing<a class="headerlink" href="#docker-image-publishing" title="Permanent link">&para;</a></h2>
 <p>A GitHub Action workflow is available to <a href="https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/docker-image.yml">build and publish</a> the docker image for the service. The action is triggered when a new tag matching <code>v*</code> is pushed to the repository. This way, all the images produced are always named and can be traced back to the codebase snapshot that generated them.</p>
-<p>The generated docker image is pushed to the GitHub organization Packages using the name of the service repo and the version tag that triggered the execution.</p>
+<p>The generated docker image is pushed to the GitHub organization Packages using the name of the service repo and the version tag that triggered the execution. The tag and the commit are also built into the image, and reported by <code>GET /health</code>.</p>
+<h2 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h2>
+<p>A GitHub Action workflow publishes the <a href="https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/release-notes.yml">release notes</a> of each version, as a GitHub Release, when a <code>vX.Y.Z</code> tag is pushed. It requires a GitHub milestone with the same name as the tag, and fails otherwise. The notes contain the milestone description, the closed issues and pull requests of the milestone grouped by label (<code>breaking-change</code>, <code>enhancement</code>, <code>bug</code>, others), the commits since the previous tag, and the name of the Docker image. The workflow then closes the milestone and opens a new <code>vNext</code> milestone for the next release.</p>
+<p>A second workflow <a href="https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/milestone-vnext.yml">assigns to <code>vNext</code></a> the issues closed as completed without a milestone, so that they appear in the next release notes.</p>
+<p>See <a href="../maintenance/#versions-updates">Versions &amp; Updates</a> for the release process.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p>A GitHub Action workflow is available to <a href="https://github.com/datagems-eosc/user-profiler/blob/main/.github/workflows/deploy-docs-on-demand.yml">generate the documentation</a> presented here. The action is triggered manually and runs against the selected branch of the repository. The documentation generated is versioned and the documentation version is expected as input to the workflow.</p>
 <p>The documentation is built using the <a href="https://www.mkdocs.org/">mkdocs</a> library and specifically using the <a href="https://squidfunk.github.io/mkdocs-material/">Material for mkdocs</a> theme. A number of additional tools are utilized, such as <a href="https://github.com/jimporter/mike">mike</a> to support versioning and <a href="https://www.neoteroi.dev/mkdocs-plugins/web/oad/">neoteroi.mkdocsoad</a> to support OpenAPI specification rendering.</p>

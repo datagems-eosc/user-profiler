@@ -791,6 +791,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1186,6 +1197,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1389,6 +1411,11 @@
 <td>Seconds between those attempts</td>
 </tr>
 <tr>
+<td><code>KEYWORD_REFRESH_COOLDOWN_SECONDS</code></td>
+<td><code>60</code></td>
+<td>For a user without keywords, the minimum time between two refreshes started by <code>GET /user/me/keywords</code>. An interface that asks again every few seconds while the status is <code>pending</code>, or many page views, then cause at most one DMM read per user per minute. Refreshes triggered by query notifications are not limited</td>
+</tr>
+<tr>
 <td><code>MAX_STORED_QUERIES</code></td>
 <td><code>50</code></td>
 <td>How many queries are read from the DMM at a time, and kept in the user's <code>dmm-history</code> session</td>
@@ -1432,6 +1459,11 @@
 <td>Comma separated list of audiences: a token is accepted if its <em>aud</em> claim contains any of them</td>
 </tr>
 <tr>
+<td><code>OIDC_ALLOWED_ROLES</code></td>
+<td><code>dg_user,dg_admin,dg_system</code></td>
+<td>Comma separated list of DataGEMS realm roles: a token is accepted only if its <em>realm_access.roles</em> claim contains any of them. Access to other users' profiles and to the administrative endpoints always requires <code>dg_admin</code> or <code>dg_system</code></td>
+</tr>
+<tr>
 <td><code>JWKS_CACHE_TTL_SECONDS</code></td>
 <td><code>300</code></td>
 <td>How long the public keys are cached, in seconds</td>
@@ -1457,6 +1489,28 @@
 </tbody>
 </table>
 <p>The Docker image listens on port <code>5000</code>. When started locally with <code>uvicorn up_api.main:app</code>, the default port is <code>8000</code>.</p>
+<h3 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APP_VERSION</code></td>
+<td><code>dev</code></td>
+<td>The released version, e.g. <code>v1.0.1</code>, reported by <code>GET /health</code> and in the OpenAPI document. Set at image build time from the git tag: there is no need to set it in a deployment</td>
+</tr>
+<tr>
+<td><code>APP_COMMIT</code></td>
+<td><code>unknown</code></td>
+<td>The git commit the image was built from, reported by <code>GET /health</code>. Set at image build time</td>
+</tr>
+</tbody>
+</table>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">LLM_API_URL</span><span class="o">=</span><span class="s2">"https://chat.scayle.es/api/chat/completions"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">LLM_MODEL_LIST</span><span class="o">=</span><span class="s2">"https://chat.scayle.es/api/models"</span>

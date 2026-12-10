@@ -543,10 +543,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-or-complete" class="md-nav__link">
+  <a href="#the-profile-object" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create or complete
+        The profile object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sign in
       
     </span>
   </a>
@@ -569,6 +580,17 @@
     <span class="md-ellipsis">
       
         Edit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#orcid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORCID
       
     </span>
   </a>
@@ -786,7 +808,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#orcid" class="md-nav__link">
+  <a href="#orcid_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         ORCID
@@ -1326,10 +1348,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-or-complete" class="md-nav__link">
+  <a href="#the-profile-object" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create or complete
+        The profile object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sign in
       
     </span>
   </a>
@@ -1352,6 +1385,17 @@
     <span class="md-ellipsis">
       
         Edit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#orcid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORCID
       
     </span>
   </a>
@@ -1569,7 +1613,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#orcid" class="md-nav__link">
+  <a href="#orcid_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         ORCID
@@ -1679,6 +1723,7 @@
 </ul>
 <p>Note that the user endpoints are served at the root of the service (e.g. <code>/users</code>, <code>/user/{user_id}</code>), while the Api root and the auth test endpoint are under <code>/api/v1</code>.</p>
 <h2 id="endpoints">Endpoints<a class="headerlink" href="#endpoints" title="Permanent link">&para;</a></h2>
+<p>Who can call each endpoint depends on the caller's DataGEMS role, as described in <a href="../security/#authorization">Security</a>: any authenticated user for the token's own user, the user themselves or an administrator (<code>dg_admin</code>, <code>dg_system</code>) for users by id, and administrators only for <code>GET /users</code> and the development endpoints.</p>
 <table>
 <thead>
 <tr>
@@ -1688,6 +1733,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td>Health check, with the running version and commit. No authentication</td>
+</tr>
 <tr>
 <td>GET</td>
 <td><code>/api/v1</code></td>
@@ -1706,7 +1756,7 @@
 <tr>
 <td>POST</td>
 <td><code>/user/me</code></td>
-<td>Creates the token's own user, or completes it if it already exists</td>
+<td>Creates the token's own user, or syncs it with the token if it already exists. Call it after every sign-in</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -1716,7 +1766,7 @@
 <tr>
 <td>PATCH</td>
 <td><code>/user/me</code></td>
-<td>Edits the token's own user</td>
+<td>Edits the token's own affiliation, date of birth and location</td>
 </tr>
 <tr>
 <td>DELETE</td>
@@ -1727,6 +1777,21 @@
 <td>GET</td>
 <td><code>/user/me/keywords</code></td>
 <td>Lists the keywords of the token's own user, with their status</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/user/me/orcid</code></td>
+<td>Imports the ORCID record of the given iD into the token's own user</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/user/me/orcid</code></td>
+<td>Removes the ORCID data of the token's own user</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/orcid/{orcid_id}/summary</code></td>
+<td>Previews an ORCID record as it would be imported, without saving it</td>
 </tr>
 <tr>
 <td><strong>Users by id</strong></td>
@@ -1781,7 +1846,7 @@
 <tr>
 <td>GET</td>
 <td><code>/orcid/{orcid_id}</code></td>
-<td>Returns a raw ORCID public record</td>
+<td>Returns a raw ORCID public record, unchanged</td>
 </tr>
 <tr>
 <td><strong>Development</strong></td>
@@ -1810,16 +1875,18 @@
 </tr>
 </tbody>
 </table>
-<p>All endpoints under <code>/user/{user_id}</code> answer <code>404 Not Found</code> with <code>{"detail": "No such user: '...'"}</code> if the user does not exist. The <code>/user/me</code> endpoints do the same when the token's subject has no profile yet, except <code>POST /user/me</code>, which creates it, and <code>GET /user/me/keywords</code>, which answers with a status.</p>
+<p>All endpoints under <code>/user/{user_id}</code> answer <code>404 Not Found</code> with the code <code>USER_NOT_FOUND</code> if the user does not exist (see <a href="../error-codes/">Status &amp; Error Codes</a>). The <code>/user/me</code> endpoints do the same when the token's subject has no profile yet, except <code>POST /user/me</code>, which creates it, and <code>GET /user/me/keywords</code>, which answers with the status <code>no_profile</code>.</p>
 <h2 id="tokens-own-user">Token's own user<a class="headerlink" href="#tokens-own-user" title="Permanent link">&para;</a></h2>
-<p>These endpoints are meant for the DataGEMS user interface, e.g. a profile or settings page. They take no user id: the user is the subject (<em>sub</em> claim) of the access token, which is also the id the DMM logs the user's queries under. Users do not need to create their profile: the service creates it the first time it is notified of one of their queries (see <a href="#query-notifications">Query notifications</a>). <code>POST /user/me</code> is there for users who open their profile before running any query.</p>
-<h3 id="create-or-complete">Create or complete<a class="headerlink" href="#create-or-complete" title="Permanent link">&para;</a></h3>
-<p><code>POST /user/me</code> takes the user's name, surname and email from the token (<code>given_name</code> or <code>preferred_username</code>, <code>family_name</code>, <code>email</code>). The affiliation is set to <code>unknown</code>. The body is optional: its fields complete or override the ones from the token, and it accepts the same fields as <code>PATCH /user/{user_id}</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"University of Verona"</span><span class="w"> </span><span class="p">}</span>
-</code></pre></div>
-<p>If the user does not exist yet, the service answers <code>201 Created</code> with the full profile. If it already exists (for example, created by a query notification), the body is applied as an edit and the service answers <code>200 OK</code> with the updated profile.</p>
-<h3 id="retrieve">Retrieve<a class="headerlink" href="#retrieve" title="Permanent link">&para;</a></h3>
-<p><code>GET /user/me</code> returns the profile without <code>keywords</code> and <code>sessions</code>: the keywords have their own endpoint, and the user interface already displays the queries.</p>
+<p>These endpoints are meant for the DataGEMS user interface, e.g. a profile or settings page. They take no user id: the user is the subject (<em>sub</em> claim) of the access token, which is also the id the DMM logs the user's queries under. The token is issued by the DataGEMS AAI (Keycloak) whatever the provider the user signed in with (e.g. their institution's single sign-on), so the id stays the same across providers.</p>
+<p>The intended flow is:</p>
+<ol>
+<li>After every sign-in, the interface calls <code>POST /user/me</code> (see <a href="#sign-in">Sign in</a>). A <code>201</code> means this is the user's first sign-in: a good moment to ask for their affiliation and ORCID iD.</li>
+<li>The profile page shows <code>GET /user/me</code> and <code>GET /user/me/keywords</code>, and edits with <code>PATCH /user/me</code> and the ORCID endpoints.</li>
+</ol>
+<p>Users who never use the interface still get a profile: the service also creates it the first time it is notified of one of their queries (see <a href="#query-notifications">Query notifications</a>).</p>
+<p>The response schemas of these endpoints are in the <a href="../openapi/">OpenAPI Reference</a>: <code>UserMeOut</code> for the profile, <code>MyKeywords</code> for the keywords.</p>
+<h3 id="the-profile-object">The profile object<a class="headerlink" href="#the-profile-object" title="Permanent link">&para;</a></h3>
+<p><code>POST</code>, <code>GET</code> and <code>PATCH /user/me</code> all answer with the same object: the profile without <code>keywords</code> and <code>sessions</code>. The keywords have their own endpoint, and the user interface already displays the queries.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"userId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"16a5380f-..."</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alice"</span><span class="p">,</span>
@@ -1827,12 +1894,72 @@
 <span class="w">  </span><span class="nt">"dateOfBirth"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"alice.rossi@example.com"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"University of Verona"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"orcid"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">  </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"city"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Verona"</span><span class="p">,</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Italy"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"orcid"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000-0002-1825-0097"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"machine learning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"addedAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">    </span><span class="nt">"publications"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">      </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Graph-Based User Profiling"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"doi"</span><span class="p">:</span><span class="w"> </span><span class="s2">"10.1000/xyz123"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"journal"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Data Science Journal"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"year"</span><span class="p">:</span><span class="w"> </span><span class="mi">2023</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"authors"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"fullName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alice Rossi"</span><span class="w"> </span><span class="p">}]</span>
+<span class="w">    </span><span class="p">}]</span>
+<span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
+<p><code>name</code>, <code>surname</code>, <code>email</code> and <code>affiliation</code> are always present. <code>dateOfBirth</code>, <code>location</code> and <code>orcid</code> can be <code>null</code>. In <code>orcid</code>, <code>doi</code>, <code>journal</code> and <code>year</code> of a publication can be <code>null</code> when ORCID does not have them.</p>
+<p><code>name</code>, <code>surname</code> and <code>email</code> are <strong>read-only</strong>: they come from the token, i.e. from the identity provider the user signed in with, and are kept up to date at each sign-in. The ORCID data comes from ORCID itself, through <code>PUT /user/me/orcid</code>.</p>
+<h3 id="sign-in">Sign in<a class="headerlink" href="#sign-in" title="Permanent link">&para;</a></h3>
+<p><code>POST /user/me</code> creates the profile, or syncs it with the token. Call it after every sign-in.</p>
+<ul>
+<li><strong>First sign-in</strong>: the profile is created with name, surname and email from the token (<code>given_name</code> or <code>preferred_username</code>, <code>family_name</code>, <code>email</code>), and the affiliation set to <code>unknown</code>. The service answers <code>201 Created</code> with the profile object.</li>
+<li><strong>Later sign-ins</strong> (or a profile already created by a query notification): name, surname and email are updated from the token if they changed, and the service answers <code>200 OK</code> with the profile object. Nothing is written when nothing changed.</li>
+</ul>
+<p>The body is optional, and accepts the same fields as <code>PATCH /user/me</code>, e.g. an affiliation collected during onboarding:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"University of Verona"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>It never creates the same user twice, so it can be called whenever it is convenient, instead of calling <code>GET</code> and handling the <code>404</code>.</p>
+<h3 id="retrieve">Retrieve<a class="headerlink" href="#retrieve" title="Permanent link">&para;</a></h3>
+<p><code>GET /user/me</code> returns the profile object, or <code>404</code> if the user has no profile yet.</p>
 <h3 id="edit">Edit<a class="headerlink" href="#edit" title="Permanent link">&para;</a></h3>
-<p><code>PATCH /user/me</code> changes only the fields present in the body and returns the full updated profile. The editable fields are <code>name</code>, <code>surname</code>, <code>dateOfBirth</code>, <code>email</code>, <code>affiliation</code>, <code>location</code> and <code>orcid</code>. Keywords and sessions cannot be changed through this endpoint: they are ignored if sent. As with <code>PATCH /user/{user_id}</code>, <code>location</code> and <code>orcid</code> are replaced as a whole.</p>
+<p><code>PATCH /user/me</code> changes only the fields present in the body and returns the updated profile object. The editable fields are <code>affiliation</code>, <code>dateOfBirth</code> and <code>location</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"University of Verona"</span><span class="p">,</span><span class="w"> </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"city"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Verona"</span><span class="p">,</span><span class="w"> </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Italy"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>A field left out keeps its value.</li>
+<li><code>null</code> clears <code>dateOfBirth</code> or <code>location</code>. <code>location</code> is replaced as a whole.</li>
+<li><code>affiliation</code> cannot be cleared: <code>null</code> or an empty string answers <code>422</code>. Surrounding spaces are trimmed.</li>
+<li>Any other field answers <code>422</code> (<code>extra_forbidden</code>), so that a client cannot believe it changed something it cannot: <code>name</code>, <code>surname</code> and <code>email</code> come from the token, <code>orcid</code> from <code>PUT /user/me/orcid</code>, keywords and sessions from the service itself.</li>
+</ul>
+<h3 id="orcid">ORCID<a class="headerlink" href="#orcid" title="Permanent link">&para;</a></h3>
+<p>The user gives their ORCID iD, and the service fetches the public record from ORCID itself, so the ORCID data shown in the profile and used for the keywords is always ORCID's own.</p>
+<ol>
+<li>
+<p><strong>Preview</strong> (optional): <code>GET /orcid/{orcid_id}/summary</code> returns the record as it would be imported, plus the <code>name</code> on it, without saving anything. The interface can use it to ask "is this you?" and catch a mistyped iD:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000-0002-1825-0097"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Josiah Carberry"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"psychoceramics"</span><span class="p">,</span><span class="w"> </span><span class="nt">"addedAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"publications"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A Methodology for the Emulation of Architecture"</span><span class="p">,</span><span class="w"> </span><span class="nt">"doi"</span><span class="p">:</span><span class="w"> </span><span class="s2">"10.5555/12345680"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"journal"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"year"</span><span class="p">:</span><span class="w"> </span><span class="mi">2012</span><span class="p">,</span><span class="w"> </span><span class="nt">"authors"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Import</strong>: <code>PUT /user/me/orcid</code> with the iD saves the record's keywords and works, replacing any previous ORCID data, and returns the profile object. Calling it again with the same iD refreshes the data from ORCID.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000-0002-1825-0097"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Remove</strong>: <code>DELETE /user/me/orcid</code> removes the ORCID data and returns the profile object.</p>
+</li>
+</ol>
+<p>The iD can be given as <code>0000-0002-1825-0097</code> or as a link (<code>https://orcid.org/0000-0002-1825-0097</code>). It is checked before calling ORCID, including its check digit: an invalid iD answers <code>422</code>, an iD unknown to ORCID <code>404</code>, and an ORCID outage <code>502</code>.</p>
+<p>Only the summary of the record is read: for each work, the title, DOI, journal and year (one entry per work, even when ORCID lists it from several sources), and no co-authors. The keywords of the record become the user's ORCID keywords, with a constant weight (see <a href="../architecture/#keyword-ageing">Keyword ageing</a>).</p>
+<p>The service does not verify that the iD belongs to the user: anyone can import any public record. See <a href="../security/">Security</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"orcid"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0000-0002-1825-0097"</span><span class="p">,</span><span class="w"> </span><span class="nt">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"publications"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <h3 id="delete">Delete<a class="headerlink" href="#delete" title="Permanent link">&para;</a></h3>
@@ -1846,34 +1973,59 @@
 <tr>
 <th><code>status</code></th>
 <th>Meaning</th>
+<th>Suggested display</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ok</code></td>
 <td>The keywords are in <code>keywords</code></td>
+<td>The keywords</td>
 </tr>
 <tr>
 <td><code>pending</code></td>
-<td>The user has no keywords yet and their queries were never processed. A refresh from the DMM has been started: reload in a few seconds</td>
-</tr>
-<tr>
-<td><code>no_keywords</code></td>
-<td>The user's queries were processed, but no keywords came out. A new refresh has been started</td>
+<td>The user has no keywords yet, and a refresh from the DMM is running</td>
+<td>"Your interests are being computed", and ask again after a few seconds</td>
 </tr>
 <tr>
 <td><code>no_queries</code></td>
-<td>The service has never seen this user</td>
+<td>The DMM has no queries for the user yet</td>
+<td>"Your interests will appear after your first queries"</td>
+</tr>
+<tr>
+<td><code>no_keywords</code></td>
+<td>The user's queries were processed, but no keywords came out</td>
+<td>"No interests found yet"</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>The last refresh failed (DMM or LLM unreachable). It is retried later</td>
+<td>"Your interests cannot be updated right now"</td>
+</tr>
+<tr>
+<td><code>no_profile</code></td>
+<td>The user has no profile yet</td>
+<td>As for <code>no_queries</code>, or create the profile with <code>POST /user/me</code></td>
 </tr>
 </tbody>
 </table>
+<p><code>keywords</code> is empty for every status but <code>ok</code>. Asking again is cheap: for a user without keywords, the service reads the DMM again at most once a minute (<code>KEYWORD_REFRESH_COOLDOWN_SECONDS</code>), whatever the number of requests. After that, <code>pending</code> lasts a few seconds, while the DMM and the LLM answer.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"weather"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-27T13:02:59+00:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"weather"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-27T13:02:59Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"machine learning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orcid"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
+<p>Keywords are sorted strongest first. Each one has:</p>
+<ul>
+<li><code>value</code>: the keyword</li>
+<li><code>weight</code>: between 0 and 1. A session keyword weighs 1.0 when just seen, and its weight halves every 30 days since. ORCID keywords have a constant weight of 0.5</li>
+<li><code>source</code>: <code>session</code> (extracted from the user's queries) or <code>orcid</code> (from the user's ORCID record)</li>
+<li><code>lastSeenAt</code>: when a session keyword was last extracted, in UTC. <code>null</code> for ORCID keywords</li>
+<li><code>expired</code>: <code>true</code> when the weight is below 0.1 (about 100 days without being seen). Expired keywords are no longer used by other services, and could be shown greyed out or hidden</li>
+</ul>
 <h2 id="users">Users<a class="headerlink" href="#users" title="Permanent link">&para;</a></h2>
 <h3 id="list-users">List users<a class="headerlink" href="#list-users" title="Permanent link">&para;</a></h3>
 <p><code>GET /users</code></p>
@@ -1983,9 +2135,9 @@
 <p><code>GET /user/{user_id}/keywords</code> returns all session and ORCID keywords with their current weight, strongest first, <strong>including expired ones</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GNN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.871</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-25T10:00:00+00:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GNN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.871</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-25T10:00:00Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"machine learning"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orcid"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"graphs"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.06</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-02T10:00:00+00:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"graphs"</span><span class="p">,</span><span class="w"> </span><span class="nt">"weight"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.06</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"session"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lastSeenAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-05-02T10:00:00Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expired"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -2024,8 +2176,8 @@
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="orcid">ORCID<a class="headerlink" href="#orcid" title="Permanent link">&para;</a></h2>
-<p><code>GET /orcid/{orcid_id}</code> fetches the full public ORCID record for the given ORCID iD from the <a href="https://info.orcid.org/documentation/features/public-api/">ORCID public Api</a> and returns it unchanged. It is used by the Streamlit interface to fill in ORCID data when creating or editing a user. Nothing is saved.</p>
+<h2 id="orcid_1">ORCID<a class="headerlink" href="#orcid_1" title="Permanent link">&para;</a></h2>
+<p><code>GET /orcid/{orcid_id}</code> fetches the full public ORCID record for the given ORCID iD from the <a href="https://info.orcid.org/documentation/features/public-api/">ORCID public Api</a> and returns it unchanged. Nothing is saved. Interfaces should prefer <code>GET /orcid/{orcid_id}/summary</code>, which returns the record already parsed (see <a href="#orcid">ORCID</a> above). Both check the iD first, and answer <code>422</code>, <code>404</code> or <code>502</code> as described there.</p>
 <h2 id="auth-test">Auth test<a class="headerlink" href="#auth-test" title="Permanent link">&para;</a></h2>
 <p><code>POST /api/v1/authtest</code></p>
 <p>Validates the caller's token (signature, issuer, expiry and audience) and echoes back the request and the identity found in the token. The request body has the same shape as the auth test endpoints of the other DataGEMS Apis, and no other fields are allowed:</p>

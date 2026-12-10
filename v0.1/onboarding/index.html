@@ -1229,8 +1229,8 @@ uv<span class="w"> </span>run<span class="w"> </span>uvicorn<span class="w"> </s
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">examples</span><span class="p">\</span><span class="n">api_examples</span><span class="p">.</span><span class="n">ps1</span>
 </code></pre></div>
-<p>All endpoints except the Api root need an <code>Authorization: Bearer &lt;token&gt;</code> header, with an access token retrieved from the DataGEMS AAI service with <code>user-profiler</code> (or <code>query-recommender</code>) in its audience. For example:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>http://localhost:8000/users
+<p>All endpoints except the health check and the Api root need an <code>Authorization: Bearer &lt;token&gt;</code> header, with an access token retrieved from the DataGEMS AAI service with <code>user-profiler</code> (or <code>query-recommender</code>) in its audience, and a DataGEMS role. Listing users and the development endpoints used by the examples need an administrator (<code>dg_admin</code> or <code>dg_system</code>); a regular user (<code>dg_user</code>) can use the <code>/user/me</code> endpoints and their own <code>/user/{user_id}</code> endpoints. See <a href="../security/#authorization">Security</a>. For example:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>http://localhost:8000/user/me
 </code></pre></div>
 <h2 id="user-interface">User interface<a class="headerlink" href="#user-interface" title="Permanent link">&para;</a></h2>
 <p>The code repository includes a <a href="https://streamlit.io/">Streamlit</a> interface for testing, <code>app.py</code>, with one module per tab in <code>ui_local/tabs/</code>:</p>
@@ -1240,10 +1240,10 @@ uv<span class="w"> </span>run<span class="w"> </span>streamlit<span class="w"> <
 <p>In the sidebar you choose the Api to use (local, the DataGEMS development instance, or local with DMM mode) and paste the Keycloak access token, which can also be provided through the <code>DATAGEMS_TOKEN</code> environment variable. The interface warns when the token is missing or expired.</p>
 <p>It has four tabs. Only the selected one runs, so the hidden tabs make no Api calls:</p>
 <ul>
-<li><strong>Users</strong>: list, create, edit and delete users. When creating or editing a user, ORCID data can be fetched from ORCID by iD. A user's page shows their location, keywords, ORCID data and sessions, and lets you generate keywords and <strong>Accept &amp; save</strong> the new ones</li>
+<li><strong>Users</strong>: list, create, edit and delete users. When creating or editing a user, ORCID data can be fetched from ORCID by iD (through <code>GET /orcid/{orcid_id}/summary</code>). A user's page shows their location, keywords, ORCID data and sessions, and lets you generate keywords and <strong>Accept &amp; save</strong> the new ones</li>
 <li><strong>Chat</strong>: pick a user and type queries as they would. Queries are recorded in a session, which is closed after 5 minutes of inactivity</li>
 <li><strong>DMM queries</strong>: look up the queries the DMM has logged for a user id, or the most recent queries by any user. Useful to find which user id a query was logged under</li>
-<li><strong>UI demo</strong>: a mock of the profile settings page of the DataGEMS user interface, for its developers. It only calls the <code>/user/me</code> endpoints, as the user of the token in the sidebar: it shows the profile, edits it, shows the keywords with their status, and offers to create the profile if it does not exist yet</li>
+<li><strong>UI demo</strong>: a mock of the profile settings page of the DataGEMS user interface, for its developers. It only calls the endpoints made for the interface (<code>/user/me...</code> and the ORCID summary), as the user of the token in the sidebar: it shows the profile, edits the affiliation, previews and imports or removes the ORCID record, shows the keywords with their status, and offers to create the profile if it does not exist yet</li>
 </ul>
 <p>With <strong>Local + DMM</strong> selected, the <strong>Users</strong> tab also lets you add a DMM user to the local database and run a keyword refresh from the DMM.</p>
 <h2 id="tutorials">Tutorials<a class="headerlink" href="#tutorials" title="Permanent link">&para;</a></h2>

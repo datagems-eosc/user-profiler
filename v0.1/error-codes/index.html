@@ -73,7 +73,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#status-error-codes" class="md-skip">
+        <a href="#error-codes" class="md-skip">
           Skip to content
         </a>
       
@@ -548,10 +548,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#status-codes" class="md-nav__link">
+  <a href="#error-object" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Status Codes
+        Error object
       
     </span>
   </a>
@@ -559,10 +559,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#error-responses" class="md-nav__link">
+  <a href="#forwarded-errors-causes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Error responses
+        Forwarded errors (causes)
       
     </span>
   </a>
@@ -570,21 +570,82 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#validation-errors" class="md-nav__link">
+  <a href="#codes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Validation errors
+        Codes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Codes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#validation-and-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation and users
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#bad-gateway" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bad Gateway
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#called-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Called services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#framework-and-unexpected-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Framework and unexpected errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#only-inside-causes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Only inside causes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-for-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes for operators
       
     </span>
   </a>
@@ -1048,10 +1109,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#status-codes" class="md-nav__link">
+  <a href="#error-object" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Status Codes
+        Error object
       
     </span>
   </a>
@@ -1059,10 +1120,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#error-responses" class="md-nav__link">
+  <a href="#forwarded-errors-causes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Error responses
+        Forwarded errors (causes)
       
     </span>
   </a>
@@ -1070,21 +1131,82 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#validation-errors" class="md-nav__link">
+  <a href="#codes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Validation errors
+        Codes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Codes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#validation-and-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation and users
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#bad-gateway" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bad Gateway
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#called-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Called services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#framework-and-unexpected-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Framework and unexpected errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#only-inside-causes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Only inside causes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-for-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes for operators
       
     </span>
   </a>
@@ -1159,121 +1281,306 @@
   
 
 
-<h1 id="status-error-codes">Status &amp; Error Codes<a class="headerlink" href="#status-error-codes" title="Permanent link">&para;</a></h1>
-<p>The HTTP Api exposed by the service exposes restful endpoints to offer its functionality. These endpoints are documented using the <a href="http://openapis.org/">OpenAPI specification</a> and available for integrators to consult in the respective <a href="../openapi/">API section</a>.</p>
-<p>In this section, we describe further the HTTP Status Codes that the service may return and the error information that accompanies them.</p>
-<h2 id="status-codes">Status Codes<a class="headerlink" href="#status-codes" title="Permanent link">&para;</a></h2>
-<p>The service makes use of the following subset of HTTP Status Codes:</p>
-<ul>
-<li>200 OK - the request has succeeded</li>
-<li>201 Created - the user was created</li>
-<li>202 Accepted - a query notification was received; the keyword refresh continues in the background</li>
-<li>401 Unauthorized - the request lacks valid authentication credentials: the token is missing, malformed, expired, has an invalid signature or was issued by another issuer</li>
-<li>403 Forbidden - the token is valid, but none of its audiences is allowed for this service</li>
-<li>404 Not Found - the user, or the ORCID record, does not exist</li>
-<li>409 Conflict - a user with the given id already exists</li>
-<li>422 Unprocessable Content - the request does not match the expected model, or a given user id is not a valid UUID</li>
-<li>502 Bad Gateway - an underpinning service (DMM or LLM) could not be reached, returned an error, or replied with unexpected output</li>
-<li>503 Service Unavailable - the public keys needed to verify the token could not be fetched from the identity provider</li>
-<li>500 Internal Server Error - an unexpected condition prevented the service from fulfilling the request</li>
-</ul>
-<p>Authentication is checked first, so a request with a bad token gets a 401 or 403 regardless of anything else in it.</p>
-<p>Errors returned by the ORCID public Api, other than 404, are passed on with the same status code.</p>
-<h2 id="error-responses">Error responses<a class="headerlink" href="#error-responses" title="Permanent link">&para;</a></h2>
-<p>Error responses follow the standard FastAPI format: a JSON object with a <code>detail</code> property. For all status codes except 422 caused by the request body, <code>detail</code> is a human readable message:</p>
+<h1 id="error-codes">Error codes<a class="headerlink" href="#error-codes" title="Permanent link">&para;</a></h1>
+<p>Every 4XX/5XX response of the User Profiler API is a JSON body in the common DataGEMS
+error format (specification: datagems-eosc/dg-feature-tracking#9). This includes the errors
+produced by the framework (validation errors, unknown routes, authentication failures) and
+unhandled exceptions.</p>
+<h2 id="error-object">Error object<a class="headerlink" href="#error-object" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user-profiler"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USER_NOT_FOUND"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"visibility"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The user does not exist."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"correlationId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4f0c2a…"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The user does not exist."</span>
+<span class="p">}</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Status</th>
-<th><code>detail</code></th>
-<th>Cause</th>
+<th>Field</th>
+<th>Always present</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>401</td>
-<td><code>Missing bearer token</code></td>
-<td>No <code>Authorization: Bearer</code> header</td>
+<td><code>source</code></td>
+<td>yes</td>
+<td>Component that produced the error: <code>user-profiler</code></td>
 </tr>
 <tr>
-<td>401</td>
-<td><code>Invalid token</code></td>
-<td>Bad signature, wrong issuer, expired or malformed token</td>
+<td><code>code</code></td>
+<td>yes</td>
+<td>Stable error code, unique within this service (listed below). Codes are never reused or renamed</td>
 </tr>
 <tr>
-<td>403</td>
-<td><code>Token missing required audience: one of user-profiler, query-recommender</code></td>
-<td>No allowed audience in the token</td>
+<td><code>visibility</code></td>
+<td>yes</td>
+<td><code>user</code>: the message is written for end users and can be shown as is. <code>system</code>: meant for integrators and operators, the UI shows a generic message</td>
 </tr>
 <tr>
-<td>404</td>
-<td><code>No such user: '&lt;user_id&gt;'</code></td>
-<td>Unknown user. For the <code>/user/me</code> endpoints, the token's subject has no profile yet. For <code>POST /user/{user_id}/queries</code>, the user is unknown and is not the token's subject, so it cannot be created from the token</td>
+<td><code>message</code></td>
+<td>yes</td>
+<td>Short description in English</td>
 </tr>
 <tr>
-<td>404</td>
-<td><code>ORCID profile not found: '&lt;orcid_id&gt;'</code></td>
-<td>Unknown ORCID iD</td>
+<td><code>correlationId</code></td>
+<td>yes</td>
+<td>Id of the request, also returned in the <code>X-Correlation-ID</code> header. The service uses the one sent by the caller in <code>X-Correlation-ID</code> (max 64 characters), or generates one. The full details of an error are in the logs under this id</td>
 </tr>
 <tr>
-<td>409</td>
-<td><code>User '&lt;user_id&gt;' already exists</code></td>
-<td><code>POST /user/{user_id}</code> with an id already in use</td>
+<td><code>context</code></td>
+<td>no</td>
+<td>Structured details. For validation errors: <code>context.errors</code>, a list of <code>{field, message}</code></td>
 </tr>
 <tr>
-<td>422</td>
-<td><code>user_id must be a lowercase, hyphenated UUID</code></td>
-<td><code>POST /user/{user_id}</code> with an invalid id</td>
+<td><code>causes</code></td>
+<td>when a called service failed</td>
+<td>Errors received from the services this one called, closest first, the last one is the initial cause</td>
 </tr>
 <tr>
-<td>502</td>
-<td><code>The DMM could not be reached: ...</code></td>
-<td>Network error towards the DMM</td>
-</tr>
-<tr>
-<td>502</td>
-<td><code>The DMM returned &lt;status&gt;: ...</code></td>
-<td>The DMM answered with an error, e.g. 401/403 if it rejects the forwarded token</td>
-</tr>
-<tr>
-<td>502</td>
-<td><code>The DMM returned an unexpected response</code></td>
-<td>The DMM reply could not be parsed</td>
-</tr>
-<tr>
-<td>502</td>
-<td><code>The LLM could not be reached or returned an invalid response</code></td>
-<td>The LLM call failed or its reply could not be parsed</td>
-</tr>
-<tr>
-<td>503</td>
-<td><code>Could not fetch JWKS: ...</code></td>
-<td>The identity provider public keys are not reachable</td>
+<td><code>detail</code></td>
+<td>yes (legacy)</td>
+<td>Kept for clients written before the common format. Same as <code>message</code>; for validation errors (422) the list of <code>{loc, msg, type}</code>. New clients should use <code>message</code> and <code>context</code></td>
 </tr>
 </tbody>
 </table>
-<p>For example:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No such user: '3f2e1d4c-0000-0000-0000-000000000000'"</span>
-<span class="p">}</span>
-</code></pre></div>
-<h2 id="validation-errors">Validation errors<a class="headerlink" href="#validation-errors" title="Permanent link">&para;</a></h2>
-<p>When the request body does not match the expected model, <code>detail</code> is a list with one entry per problem found. Each entry has a <code>loc</code> pointing at the problematic property, a <code>msg</code> describing the problem, a machine friendly <code>type</code> and the <code>input</code> that was received.</p>
-<p>For example, creating a user without an email:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missing"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"email"</span><span class="p">],</span>
-<span class="w">            </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Field required"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alice"</span><span class="p">,</span><span class="w"> </span><span class="nt">"surname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Rossi"</span><span class="p">,</span><span class="w"> </span><span class="nt">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"University of Milan"</span><span class="w"> </span><span class="p">}</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
-<h2 id="bad-gateway">Bad Gateway<a class="headerlink" href="#bad-gateway" title="Permanent link">&para;</a></h2>
-<p>A 502 means the request was valid and authenticated, but an underpinning service needed to serve it did not work as expected. It only concerns <code>generate-keywords</code> and <code>queries_test</code>, which depend on the DMM and, for the former, the LLM.</p>
-<p>The keyword refresh never answers 502: query notifications are answered with 202 before the DMM and the LLM are called, and their failures are only logged. The development endpoint <code>refresh-keyword_test</code> reports them in its body (<code>"dmm": "error"</code> or <code>"llm": "error"</code>, with a <code>detail</code>) with status 200. For the DMM, the <code>detail</code> includes the status code it returned, which helps telling a rejected token (401/403) from an outage. For the LLM, the exact cause is logged by the service (see <a href="../logging/">Logging</a>) but not returned to the caller. As LLM replies vary between calls, retrying may succeed.</p>
+<p>The error body never contains stack traces, raw exception text, hosts or URLs, credentials,
+tokens, SQL or file paths: those are only written in the logs.</p>
+<h2 id="forwarded-errors-causes">Forwarded errors (<code>causes</code>)<a class="headerlink" href="#forwarded-errors-causes" title="Permanent link">&para;</a></h2>
+<p>When the DMM answers with an error, the User Profiler returns <code>424 DMM_ERROR</code> and fills
+<code>causes</code> with the error object received from the DMM (plus its <code>statusCode</code>), followed by
+the entries of the DMM's own <code>causes</code>, unchanged. If the DMM's body is not a valid error object,
+a generic entry is added instead (<code>code: UPSTREAM_ERROR</code>, <code>visibility: system</code>) and the body is not copied.</p>
+<h2 id="codes">Codes<a class="headerlink" href="#codes" title="Permanent link">&para;</a></h2>
+<h3 id="validation-and-users">Validation and users<a class="headerlink" href="#validation-and-users" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Visibility</th>
+<th>Meaning</th>
+<th>What the caller can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VALIDATION_ERROR</code></td>
+<td>422</td>
+<td>user</td>
+<td>The request does not match the expected format. The offending fields are in <code>context.errors</code></td>
+<td>Fix the listed fields and retry</td>
+</tr>
+<tr>
+<td><code>INVALID_PROFILE</code></td>
+<td>422</td>
+<td>user</td>
+<td>The profile resulting from an edit is not valid. Fields in <code>context.errors</code></td>
+<td>Fix the data and retry</td>
+</tr>
+<tr>
+<td><code>INVALID_USER_ID</code></td>
+<td>422</td>
+<td>system</td>
+<td><code>user_id</code> is not a lowercase, hyphenated UUID (dev endpoints)</td>
+<td>Use a valid UUID</td>
+</tr>
+<tr>
+<td><code>USER_NOT_FOUND</code></td>
+<td>404</td>
+<td>user</td>
+<td>The user has no profile in the User Profiler</td>
+<td>Create it with <code>POST /user/me</code></td>
+</tr>
+<tr>
+<td><code>USER_ALREADY_EXISTS</code></td>
+<td>409</td>
+<td>system</td>
+<td>A user with this ID already exists (dev endpoints)</td>
+<td>Use <code>PATCH /user/{user_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Visibility</th>
+<th>Meaning</th>
+<th>What the caller can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TOKEN_MISSING</code></td>
+<td>401</td>
+<td>system</td>
+<td>No bearer token in the <code>Authorization</code> header</td>
+<td>Send <code>Authorization: Bearer &lt;token&gt;</code></td>
+</tr>
+<tr>
+<td><code>TOKEN_INVALID</code></td>
+<td>401</td>
+<td>system</td>
+<td>The token is expired, has a wrong signature or a wrong issuer</td>
+<td>Get a new token</td>
+</tr>
+<tr>
+<td><code>TOKEN_AUDIENCE</code></td>
+<td>403</td>
+<td>system</td>
+<td>The token is valid but not issued for this service</td>
+<td>Request a token whose audience includes this service</td>
+</tr>
+<tr>
+<td><code>JWKS_UNAVAILABLE</code></td>
+<td>503</td>
+<td>system</td>
+<td>The identity provider's public keys cannot be fetched, so the token cannot be checked</td>
+<td>Retry later; report the <code>correlationId</code> if it persists</td>
+</tr>
+</tbody>
+</table>
+<h3 id="called-services">Called services<a class="headerlink" href="#called-services" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Visibility</th>
+<th>Meaning</th>
+<th>What the caller can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DMM_ERROR</code></td>
+<td>424</td>
+<td>system</td>
+<td>The DMM answered with an error. <code>causes</code> holds its error, down to the initial cause</td>
+<td>Read <code>causes</code>, fix the initial cause</td>
+</tr>
+<tr>
+<td><code>DMM_UNREACHABLE</code></td>
+<td>502</td>
+<td>system</td>
+<td>The DMM could not be reached</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>DMM_BAD_RESPONSE</code></td>
+<td>502</td>
+<td>system</td>
+<td>The DMM answered with a body this service cannot interpret</td>
+<td>Report the <code>correlationId</code> to the DMM team</td>
+</tr>
+<tr>
+<td><code>LLM_FAILED</code></td>
+<td>502</td>
+<td>system</td>
+<td>The LLM could not be reached or returned an invalid response</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>ORCID_INVALID_ID</code></td>
+<td>422</td>
+<td>user</td>
+<td>The ORCID iD has a wrong format or check digit (expected <code>0000-0000-0000-0000</code>)</td>
+<td>Check the iD</td>
+</tr>
+<tr>
+<td><code>ORCID_NOT_FOUND</code></td>
+<td>404</td>
+<td>user</td>
+<td>ORCID has no record for this iD</td>
+<td>Check the iD</td>
+</tr>
+<tr>
+<td><code>ORCID_UNREACHABLE</code></td>
+<td>502</td>
+<td>system</td>
+<td>ORCID could not be reached</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>ORCID_ERROR</code></td>
+<td>502</td>
+<td>system</td>
+<td>ORCID answered with an error</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>ROLE_MISSING</code></td>
+<td>403</td>
+<td>system</td>
+<td>The token has no DataGEMS realm role (<code>dg_*</code>)</td>
+<td>Ask an administrator to assign a DataGEMS role to the account</td>
+</tr>
+<tr>
+<td><code>FORBIDDEN</code></td>
+<td>403</td>
+<td>user / system</td>
+<td><code>user</code>: <code>/user/{user_id}</code> called on another user's profile. <code>system</code>: admin-only endpoint called without an administrator role</td>
+<td>Use <code>/user/me</code> for your own profile, or a token with an administrator role</td>
+</tr>
+</tbody>
+</table>
+<h3 id="framework-and-unexpected-errors">Framework and unexpected errors<a class="headerlink" href="#framework-and-unexpected-errors" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Visibility</th>
+<th>Meaning</th>
+<th>What the caller can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HTTP_&lt;status&gt;</code></td>
+<td>same as <code>&lt;status&gt;</code></td>
+<td>system</td>
+<td>Error raised by the framework: e.g. <code>HTTP_404</code> unknown route, <code>HTTP_405</code> method not allowed, <code>HTTP_401</code> missing credentials in an endpoint that uses the OAuth2 scheme. The message is the standard HTTP phrase</td>
+<td>Check the request (path, method, headers)</td>
+</tr>
+<tr>
+<td><code>INTERNAL_ERROR</code></td>
+<td>500</td>
+<td>system</td>
+<td>Unexpected error. Details are in the logs, never in the response</td>
+<td>Report the <code>correlationId</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="only-inside-causes">Only inside <code>causes</code><a class="headerlink" href="#only-inside-causes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Visibility</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UPSTREAM_ERROR</code></td>
+<td>system</td>
+<td>A called service failed without returning a valid error object. Only <code>statusCode</code> and <code>source</code> are known</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notes-for-operators">Notes for operators<a class="headerlink" href="#notes-for-operators" title="Permanent link">&para;</a></h2>
+<ul>
+<li>To investigate an error, search the logs for the <code>correlationId</code> of the response.</li>
+<li>5XX and 424 errors are logged at WARNING level with the internal text (for example the
+  exception of a failed connection to the DMM); unhandled exceptions are logged with the stack trace.</li>
+</ul>
 
 
 

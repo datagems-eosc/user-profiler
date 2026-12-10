@@ -1162,12 +1162,13 @@
 <h1 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h1>
 <p>The service is part of the DataGEMS platform offered through an existing deployment, following the DataGEMS release and deployment procedures over a managed infrastructure along with the maintenance activities that are scheduled within the platform. The purpose of this section is not to detail the maintenance activities put in place by the DataGEMS team.</p>
 <h2 id="healthchecks">Healthchecks<a class="headerlink" href="#healthchecks" title="Permanent link">&para;</a></h2>
-<p>The Api root, <code>GET /api/v1</code>, does not require authentication and answers <code>200 OK</code> as soon as the service is up. It can be used as a liveness check:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>https://datagems-dev.scayle.es/up/api/v1
+<p><code>GET /health</code> does not require authentication and answers <code>200 OK</code> as soon as the service is up, with the running version and the git commit it was built from. It can be used as a liveness check, and to see which version is deployed:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>https://datagems-dev.scayle.es/up/health
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"User Profiler API V1 is running"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.0.1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a5136766f6eb60337a8be7004595c9fe7e2ebf7b"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>This check does not cover the database or the underpinning services. To also verify authentication and the database end to end, call <code>GET /users</code> with a valid token. To verify the DMM connection, use <code>GET /user/{user_id}/queries_test</code>.</p>
+<p>A locally started service reports <code>"version": "dev"</code> and <code>"commit": "unknown"</code>. The Api root, <code>GET /api/v1</code>, also answers without authentication, with <code>{ "message": "User Profiler API V1 is running" }</code>.</p>
+<p>These checks do not cover the database or the underpinning services. To also verify authentication and the database end to end, call <code>GET /user/me</code> with a valid token (or <code>GET /users</code>, with an administrator's token). To verify the DMM connection, use <code>GET /user/{user_id}/queries_test</code> with an administrator's token.</p>
 <p>In Kubernetes, the readiness of the container is checked with a TCP probe on port 5000.</p>
 <h2 id="versions-updates">Versions &amp; Updates<a class="headerlink" href="#versions-updates" title="Permanent link">&para;</a></h2>
 <p>The service follows a semantic versioning scheme and structures versions as MAJOR.MINOR.PATCH:</p>
@@ -1176,7 +1177,14 @@
 <li>MINOR (X.Y.0): New features added in a backward-compatible way.</li>
 <li>PATCH (X.Y.Z): Bug fixes and security patches that do not affect compatibility.</li>
 </ul>
-<p>Each version is released by pushing a <code>vX.Y.Z</code> tag, which builds and publishes the matching Docker image, as described in <a href="../automations/">Automations</a>.</p>
+<p>Versions start from <code>v1.0.0</code>. The git tag, the Docker image tag and the GitHub milestone of a release all carry the same name, e.g. <code>v1.0.1</code>. A release is made as follows:</p>
+<ol>
+<li>the issues and pull requests of the next release are collected in a GitHub milestone named <code>vNext</code>, labelled <code>breaking-change</code>, <code>enhancement</code> or <code>bug</code></li>
+<li>the version is chosen from what the milestone contains, and the milestone is renamed to it. Its description holds the release summary, and states breaking changes and the versions of other DataGEMS components it requires</li>
+<li>a <code>vX.Y.Z</code> tag is pushed on <code>main</code>. This builds and publishes the matching Docker image, and publishes the GitHub Release with the release notes, as described in <a href="../automations/">Automations</a></li>
+</ol>
+<p>Tags are never moved or deleted: a faulty release is fixed by a new PATCH release. The release notes of every version are on the repository's <a href="https://github.com/datagems-eosc/user-profiler/releases">Releases</a> page.</p>
+<p>The development deployment is updated with each release. Production is updated as part of the DataGEMS platform releases.</p>
 <p>Keywords saved by older versions, before keyword timestamps existed, are stamped the next time the user's profile is saved.</p>
 <h2 id="backups">Backups<a class="headerlink" href="#backups" title="Permanent link">&para;</a></h2>
 <p>All state is kept in the Grafeo database folder (<code>GRAFEO_DB_PATH</code>), as described in <a href="../datastore/">Data Stores</a>. Backing up the service means copying that folder. To get a consistent copy, take it while the service is stopped, or from a snapshot of the persistent volume.</p>
@@ -1185,10 +1193,12 @@
 <p>Troubleshooting is primarily done through the logs, described in the respective <a href="../logging/">logging</a> section. Common symptoms and their usual causes are:</p>
 <ul>
 <li><strong>401 on every call</strong>: the token is expired, or was issued by a different realm than <code>OIDC_ISSUER_URL</code></li>
-<li><strong>403 on every call</strong>: the token audience contains neither <code>user-profiler</code> nor <code>query-recommender</code></li>
+<li><strong>403 <code>TOKEN_AUDIENCE</code> on every call</strong>: the token audience contains neither <code>user-profiler</code> nor <code>query-recommender</code></li>
+<li><strong>403 <code>ROLE_MISSING</code> on every call</strong>: the token carries none of the roles in <code>OIDC_ALLOWED_ROLES</code>. The user or client needs a DataGEMS realm role (<code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code>) in the DataGEMS AAI</li>
+<li><strong>403 <code>FORBIDDEN</code></strong>: the caller asked for another user's data, or for an administrative endpoint, without <code>dg_admin</code> or <code>dg_system</code></li>
 <li><strong>All users disappear after a redeploy</strong>: <code>GRAFEO_DB_PATH</code> is not on a persistent volume</li>
-<li><strong>Keyword generation answers 502 with <code>The DMM returned 401</code> or <code>403</code></strong>: the token is not accepted by the DMM. It needs the DMM audience as well</li>
-<li><strong>Keyword generation answers 502 with the LLM message</strong>: the LLM endpoint is unreachable, <code>LLM_TOKEN</code> is wrong, or TLS verification is failing (look for <code>CERTIFICATE_VERIFY_FAILED</code> in the logs)</li>
+<li><strong>Keyword generation answers 424 <code>DMM_ERROR</code> with a 401 or 403 in <code>causes</code></strong>: the token is not accepted by the DMM. It needs the DMM audience as well</li>
+<li><strong>Keyword generation answers 502 <code>LLM_FAILED</code></strong>: the LLM endpoint is unreachable, <code>LLM_TOKEN</code> is wrong, or TLS verification is failing (look for <code>CERTIFICATE_VERIFY_FAILED</code> in the logs)</li>
 <li><strong>Keyword generation always returns an empty list</strong>: the DMM has no queries for that user id. Check that the profile was created with the same id the DMM logs the user under</li>
 <li><strong>Keywords do not update after the user's queries</strong>: look for the user's id in the logs. No <code>Query notified</code> line means the Query Recommender is not sending notifications. A <code>Refresh of ...</code> line with <code>dmm=error</code> or <code>llm=error</code> gives the cause, as for keyword generation above. Repeated <code>notified query not found in the DMM</code> warnings mean the DMM is slow to record queries, or <code>DMM_URL</code> points to another DMM instance than the one the platform writes to</li>
 <li><strong><code>notified query already processed</code> in the logs</strong>: the same query was notified more than once, e.g. by a client that sends each query twice. The later notifications find no new queries and change nothing, so this is harmless</li>

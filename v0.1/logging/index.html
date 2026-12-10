@@ -1179,7 +1179,7 @@
 </tr>
 </tbody>
 </table>
-<p>For <code>generate-keywords</code> and <code>queries_test</code>, DMM errors are not logged separately, as their details are returned to the caller in the 502 response, see <a href="../error-codes/">Status &amp; Error Codes</a>.</p>
+<p>Every error response carries a <code>correlationId</code>, also returned in the <code>X-Correlation-ID</code> header. Errors with a 5XX or 424 status, such as a DMM error during <code>generate-keywords</code> or <code>queries_test</code>, are logged at WARNING level with their internal details under that id, which are not returned to the caller. See <a href="../error-codes/">Status &amp; Error Codes</a>.</p>
 <h2 id="keyword-refresh-logs">Keyword refresh logs<a class="headerlink" href="#keyword-refresh-logs" title="Permanent link">&para;</a></h2>
 <p>The keyword refresh runs in the background after a query notification, so its outcome is only visible in the logs. These lines are written by the <code>up_api.routers.keywords</code> and <code>up_api.routers.user</code> loggers, in the format <code>&lt;time&gt; &lt;level&gt; &lt;logger&gt;: &lt;message&gt;</code>:</p>
 <table>
@@ -1200,6 +1200,16 @@
 <td>INFO</td>
 <td><code>User &lt;user_id&gt; not in the graph: created from the token</code></td>
 <td>The user was unknown and was created from the token's claims</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td><code>Profile of &lt;user_id&gt; updated at sign-in: [...]</code></td>
+<td><code>POST /user/me</code> changed these fields, e.g. a new email from the identity provider</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td><code>ORCID &lt;orcid_id&gt; imported for &lt;user_id&gt;: &lt;n&gt; keywords, &lt;n&gt; works</code></td>
+<td>An ORCID record was imported with <code>PUT /user/me/orcid</code></td>
 </tr>
 <tr>
 <td>INFO</td>

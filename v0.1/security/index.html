@@ -443,6 +443,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#orcid-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORCID data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calls-to-other-services" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1103,6 +1114,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#orcid-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ORCID data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calls-to-other-services" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1206,7 +1228,7 @@
 <h1 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h1>
 <p>Key aspects of the Security checklist and practices that DataGEMS services must pass have been defined in the processes and documents governing the platform development and quality assurance. In this section we present a selected subset of these that are directly, publicly available and affect the usage and configuration of the service.</p>
 <h2 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h2>
-<p>All endpoints except the Api root (<code>GET /api/v1</code>) and the OpenAPI documentation require authentication using Bearer tokens in the form of JWTs (JSON Web Tokens). Clients must include a valid token in the Authorization header of each HTTP request, using the following format:</p>
+<p>All endpoints except the health check (<code>GET /health</code>), the Api root (<code>GET /api/v1</code>) and the OpenAPI documentation require authentication using Bearer tokens in the form of JWTs (JSON Web Tokens). Clients must include a valid token in the Authorization header of each HTTP request, using the following format:</p>
 <div class="highlight"><pre><span></span><code>Authorization: Bearer &lt;token&gt;
 </code></pre></div>
 <p>The service only accepts JWTs issued by the trusted identity provider, the <a href="https://github.com/datagems-eosc/dg-aai">DataGEMS AAI service</a>. When a token is received, the service:</p>
@@ -1215,21 +1237,49 @@
 <li>checks that the issuer <em>iss</em> claim matches the configured DataGEMS AAI realm</li>
 <li>checks the expiration <em>exp</em> claim, to confirm the token is still valid</li>
 <li>checks that the audience <em>aud</em> claim contains at least one of the allowed audiences. <em>aud</em> can be either a single string or a list</li>
+<li>checks that the token carries at least one of the allowed DataGEMS realm roles (<em>realm_access.roles</em> claim): by default <code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code></li>
 </ol>
-<p>By default the allowed audiences are <code>user-profiler</code> and <code>query-recommender</code>. The second one is there because the Query Recommender forwards its caller's token to this service, and the DataGEMS Keycloak configuration does not add <code>user-profiler</code> to those tokens yet. It can be removed, through <code>OIDC_ALLOWED_AUDIENCES</code>, once it does.</p>
-<p>Only if all these checks pass will the request be processed. A missing or invalid token results in <code>401 Unauthorized</code>, while a valid token issued for another service results in <code>403 Forbidden</code>. If the public keys cannot be fetched from the issuer, the service answers <code>503 Service Unavailable</code>. See <a href="../error-codes/">Status &amp; Error Codes</a>.</p>
+<p>By default the allowed audiences are <code>user-profiler</code> and <code>query-recommender</code>. The second one is there because the Query Recommender forwards its caller's token to this service. The DataGEMS <code>datagems</code> scope now adds <code>user-profiler</code> to the tokens in the development realm, so <code>query-recommender</code> can be removed, through <code>OIDC_ALLOWED_AUDIENCES</code>, once this is confirmed for all the clients calling through the Query Recommender.</p>
+<p>Only if all these checks pass will the request be processed. A missing or invalid token results in <code>401 Unauthorized</code> (<code>TOKEN_MISSING</code>, <code>TOKEN_INVALID</code>). A valid token issued for another service results in <code>403 Forbidden</code> (<code>TOKEN_AUDIENCE</code>), and so does a token without any allowed role (<code>ROLE_MISSING</code>). If the public keys cannot be fetched from the issuer, the service answers <code>503 Service Unavailable</code> (<code>JWKS_UNAVAILABLE</code>). See <a href="../error-codes/">Status &amp; Error Codes</a>.</p>
 <p>The public keys are cached in memory for 5 minutes by default, so a key rotation at the issuer can take up to that long to be picked up.</p>
 <p>You can check that a token is accepted by calling the <code>POST /api/v1/authtest</code> endpoint, described in the <a href="../api-overview/">Api Overview</a>.</p>
 <p>The location of the configuration governing this behaviour is described in the relevant <a href="../configuration/">Configuration</a> section.</p>
 <h2 id="authorization">Authorization<a class="headerlink" href="#authorization" title="Permanent link">&para;</a></h2>
-<p>There are currently no per-user permissions within the service. Any caller presenting a valid token with an allowed audience can read, create, edit and delete any profile through the <code>/user/{user_id}</code> endpoints. Access to the service should therefore be limited to trusted DataGEMS clients and services.</p>
+<p>Permissions are based on the static DataGEMS realm roles in the verified token, never on anything in the request:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoints</th>
+<th>Allowed callers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/user/me</code> and its sub-paths, <code>/orcid/{orcid_id}</code>, <code>POST /api/v1/authtest</code></td>
+<td>any authenticated caller (<code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code>)</td>
+</tr>
+<tr>
+<td><code>/user/{user_id}</code> and its sub-paths (<code>/profile</code>, <code>/keywords</code>, <code>/queries</code>, <code>/generate-keywords</code>)</td>
+<td>the user themselves (the token's subject is <code>user_id</code>), or <code>dg_admin</code> / <code>dg_system</code></td>
+</tr>
+<tr>
+<td><code>GET /users</code> and the development endpoints</td>
+<td><code>dg_admin</code> / <code>dg_system</code> only</td>
+</tr>
+</tbody>
+</table>
+<p>A caller who is not allowed gets <code>403 Forbidden</code> (<code>FORBIDDEN</code>). The Query Recommender forwards the user's own token, so its calls about that user pass the owner check.</p>
 <p>The <code>/user/me</code> endpoints only ever act on the user the token belongs to: the user id is taken from the token's subject (<em>sub</em> claim), not from the request. Likewise, a query notification only creates a missing user when the user id is the token's own subject.</p>
+<p>Because the service reads a user's queries from the DMM only when the caller is that user or an administrator, it does not rely on the DMM to keep users from reading each other's queries.</p>
 <h2 id="personal-data">Personal data<a class="headerlink" href="#personal-data" title="Permanent link">&para;</a></h2>
 <p>Full profiles (<code>GET /user/{user_id}</code>) include personal data, such as email and date of birth, and the user's query log. Services that only need to personalise their behaviour should use the portable profile (<code>GET /user/{user_id}/profile</code>), which leaves these out.</p>
-<p>Users created automatically get their name, surname and email from the claims of their token (<code>given_name</code> or <code>preferred_username</code>, <code>family_name</code>, <code>email</code>). Users can see and change these data, or delete their profile, through the <code>/user/me</code> endpoints.</p>
+<p>Name, surname and email come from the claims of the user's token (<code>given_name</code> or <code>preferred_username</code>, <code>family_name</code>, <code>email</code>), i.e. from the identity provider they signed in with. They are read-only in the service and refreshed at each sign-in (<code>POST /user/me</code>), so the identity provider stays their single source of truth. Users can see their data, edit their affiliation, date of birth and location, or delete their profile, through the <code>/user/me</code> endpoints.</p>
+<h2 id="orcid-data">ORCID data<a class="headerlink" href="#orcid-data" title="Permanent link">&para;</a></h2>
+<p>ORCID data is always fetched by the service from the <a href="https://info.orcid.org/documentation/features/public-api/">ORCID public Api</a>: clients send only an iD (<code>PUT /user/me/orcid</code>), never the record's content, so the publications and the ORCID keywords cannot be made up. The iD is validated (format and check digit) before ORCID is called.</p>
+<p>The service does not verify that the iD belongs to the user, though: anyone can import any public ORCID record into their own profile. Verifying it requires the user to sign in to ORCID ("authenticated ORCID iD"), which is not implemented yet.</p>
 <h2 id="calls-to-other-services">Calls to other services<a class="headerlink" href="#calls-to-other-services" title="Permanent link">&para;</a></h2>
-<p>To extract keywords, the service reads the user's queries from the DMM on behalf of the caller, by forwarding the caller's access token as is. There is no token exchange: the token must also be accepted by the DMM, so its audience must include the DMM as well. If the DMM rejects the token, keyword generation answers 502 with the DMM status code, and the automatic refresh logs the error. For query notifications, the token is the user's own, forwarded by the Query Recommender, and is kept in memory only for the duration of the background refresh.</p>
-<p>The caller's token is never sent to the LLM endpoint, which is called with a dedicated service token, nor to ORCID, whose public Api needs no authentication.</p>
+<p>To extract keywords, the service reads the user's queries from the DMM on behalf of the caller, by forwarding the caller's access token as is. There is no token exchange: the token must also be accepted by the DMM, so its audience must include the DMM as well. If the DMM rejects the token, keyword generation answers <code>424 DMM_ERROR</code> with the DMM's error in <code>causes</code>, and the automatic refresh logs the error. For query notifications, the token is the user's own, forwarded by the Query Recommender, and is kept in memory only for the duration of the background refresh.</p>
+<p>The caller's token is never sent to the LLM endpoint, which is called with a dedicated service token, nor to ORCID, whose public Api needs no authentication. Only the ORCID iD is sent to ORCID.</p>
 <h2 id="tls-towards-the-llm-endpoint">TLS towards the LLM endpoint<a class="headerlink" href="#tls-towards-the-llm-endpoint" title="Permanent link">&para;</a></h2>
 <p>The service verifies the TLS certificate of the LLM endpoint against the system certificate authorities by default. This can be pointed to a specific CA bundle or certificate, or, for development against an endpoint with a self-signed certificate, disabled. Disabling verification prints a warning at startup. See <a href="../configuration/">Configuration</a>.</p>
 <h2 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h2>
