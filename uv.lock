@@ -1344,7 +1344,6 @@ dependencies = [
     { name = "grafeo" },
     { name = "httpx" },
     { name = "pydantic" },
-    { name = "pytest" },
     { name = "python-jose", extra = ["cryptography"] },
     { name = "requests" },
     { name = "uvicorn" },
@@ -1352,6 +1351,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "pytest" },
     { name = "streamlit" },
 ]
 
@@ -1361,14 +1361,16 @@ requires-dist = [
     { name = "grafeo", specifier = ">=0.1.0" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "pydantic", specifier = ">=2.7.0" },
-    { name = "pytest", specifier = ">=9.2.0" },
     { name = "python-jose", extras = ["cryptography"], specifier = ">=3.3.0" },
     { name = "requests", specifier = ">=2.32.5" },
     { name = "uvicorn", specifier = ">=0.35.0" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "streamlit", specifier = ">=1.66.1" }]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "streamlit", specifier = ">=1.66.1" },
+]
 
 [[package]]
 name = "urllib3"
