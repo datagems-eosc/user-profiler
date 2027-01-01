@@ -24,13 +24,29 @@ unhandled exceptions.
 | `code` | yes | Stable error code, unique within this service (listed below). Codes are never reused or renamed |
 | `visibility` | yes | `user`: the message is written for end users and can be shown as is. `system`: meant for integrators and operators, the UI shows a generic message |
 | `message` | yes | Short description in English |
-| `correlationId` | yes | Id of the request, also returned in the `X-Correlation-ID` header. The service uses the one sent by the caller in `X-Correlation-ID` (max 64 characters), or generates one. The full details of an error are in the logs under this id |
+| `correlationId` | yes | Id of the request, see [Correlation id](#correlation-id). The full details of an error are in the logs under this id |
 | `context` | no | Structured details. For validation errors: `context.errors`, a list of `{field, message}` |
 | `causes` | when a called service failed | Errors received from the services this one called, closest first, the last one is the initial cause |
 | `detail` | yes (legacy) | Kept for clients written before the common format. Same as `message`; for validation errors (422) the list of `{loc, msg, type}`. New clients should use `message` and `context` |
 
 The error body never contains stack traces, raw exception text, hosts or URLs, credentials,
 tokens, SQL or file paths: those are only written in the logs.
+
+## Correlation id
+
+Every request has a correlation id, which ties together its error, its log lines and the calls
+the service makes for it. The service takes it from the request headers:
+
+1. `x-tracking-correlation`, the header of the DataGEMS platform, sent by the DataGEMS gateway
+2. otherwise `X-Correlation-ID`, still accepted until the Query Recommender sends the new header
+3. otherwise, or if the header is empty, a new id (a UUID)
+
+If both headers are present, `x-tracking-correlation` is used. The id is cut to 64 characters.
+
+The id is returned in `correlationId` of an error, and in the `x-tracking-correlation` and
+`X-Correlation-ID` headers of every response. It is written in every log line of the request
+(see [Logging](logging.md)), and sent in `x-tracking-correlation` to the DMM, also by the
+keyword refresh that a query notification starts in the background.
 
 ## Forwarded errors (`causes`)
 
@@ -90,6 +106,8 @@ a generic entry is added instead (`code: UPSTREAM_ERROR`, `visibility: system`) 
 
 ## Notes for operators
 
-- To investigate an error, search the logs for the `correlationId` of the response.
+- To investigate an error, search the logs for the `correlationId` of the response, e.g.
+  `kubectl logs -n univr deployment/user-profiler | grep <correlationId>`. The same id is in the
+  logs of the gateway, of the Query Recommender and of the DMM for that request.
 - 5XX and 424 errors are logged at WARNING level with the internal text (for example the
   exception of a failed connection to the DMM); unhandled exceptions are logged with the stack trace.

@@ -9,9 +9,11 @@ from .resources import security
 from .resources.graph_helpers import init_db, close_db
 from .routers import dev, keywords, user
 from .resources.errors import register_error_handlers
+from .resources import correlation
 
-# configuring the logger to track the refresh process 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# configuring the logger to track the refresh process; [%(cid)s] is the request's correlation id
+correlation.install_log_records()
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(cid)s] %(name)s: %(message)s")
 
 
 @asynccontextmanager
@@ -37,6 +39,8 @@ app = FastAPI(
 
 # handling errors in a uniform way (aacording to the DataGEMS format)
 register_error_handlers(app)
+# correlation id of each request (x-tracking-correlation), in logs, errors and calls to the DMM
+app.add_middleware(correlation.CorrelationMiddleware)
 
 
 @app.get("/", include_in_schema=False)

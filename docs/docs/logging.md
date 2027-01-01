@@ -2,9 +2,25 @@
 
 The service writes its logs to standard output, where they are collected by the container runtime. In the DataGEMS cluster they can be read with the usual Kubernetes tooling, e.g. `kubectl logs -n univr deployment/user-profiler`.
 
+## Log format
+
+The service's own log lines have the format `<time> <level> [<correlation id>] <logger>: <message>`:
+
+```
+2027-01-01 15:17:07,500 INFO [b7e1c2f0-...] up_api.routers.keywords: Query notified for 3f2e1d4c-...: 'rainfall in Verona'
+```
+
+The correlation id is the one of the request the line belongs to: the value of its `x-tracking-correlation` header (sent by the DataGEMS gateway), or of `X-Correlation-ID`, or a new id. It is `-` for lines written outside a request, e.g. at startup. The background keyword refresh keeps the id of the query notification that started it. The same id is returned in `correlationId` of an error and sent to the DMM. See [Correlation id](error-codes.md#correlation-id).
+
+To follow one request:
+
+```bash
+kubectl logs -n univr deployment/user-profiler | grep <correlation id>
+```
+
 ## Access logs
 
-Each request served is logged by uvicorn in its standard access log format, with the client address, method, path and status code:
+Each request served is logged by uvicorn in its standard access log format, with the client address, method, path and status code. These lines do not carry the correlation id:
 
 ```
 INFO:     10.0.0.12:53124 - "GET /user/3f2e1d4c-.../profile HTTP/1.1" 200 OK
@@ -23,11 +39,11 @@ The service logs the conditions that are hidden from the caller behind a generic
 | `LLM reply does not match the expected schema: ...` | The LLM replied with JSON of the wrong shape (502 to the caller) |
 | `WARNING: TLS certificate verification for the LLM API is disabled ...` | Printed at startup when `LLM_SSL_VERIFY=false` |
 
-Every error response carries a `correlationId`, also returned in the `X-Correlation-ID` header. Errors with a 5XX or 424 status, such as a DMM error during `generate-keywords` or `queries_test`, are logged at WARNING level with their internal details under that id, which are not returned to the caller. See [Status & Error Codes](error-codes.md).
+Every error response carries a `correlationId`, also returned in the `x-tracking-correlation` and `X-Correlation-ID` headers. Errors with a 5XX or 424 status, such as a DMM error during `generate-keywords` or `queries_test`, are logged at WARNING level as `<CODE>: <details>`, with that id in the line, and their internal details are not returned to the caller. See [Status & Error Codes](error-codes.md).
 
 ## Keyword refresh logs
 
-The keyword refresh runs in the background after a query notification, so its outcome is only visible in the logs. These lines are written by the `up_api.routers.keywords` and `up_api.routers.user` loggers, in the format `<time> <level> <logger>: <message>`:
+The keyword refresh runs in the background after a query notification, so its outcome is only visible in the logs. These lines are written by the `up_api.routers.keywords` and `up_api.routers.user` loggers, in the format described above, with the correlation id of the query notification:
 
 | Level | Message | Meaning |
 |---|---|---|
@@ -48,4 +64,4 @@ To follow the refreshes of one user in the DataGEMS cluster:
 kubectl logs -n univr deployment/user-profiler | grep <user_id>
 ```
 
-The service does not currently produce structured (JSON) logs, propagate a correlation identifier, or emit accounting entries.
+The service does not currently produce structured (JSON) logs or emit accounting entries.

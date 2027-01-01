@@ -6,13 +6,15 @@ DataGEMS format (datagems-eosc/dg-feature-tracking#9)
 """
 
 
-import logging, uuid
+import logging
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from . import correlation
 
 SOURCE = "user-profiler"
 logger = logging.getLogger(__name__)
@@ -91,8 +93,9 @@ def causes_from(response, source: str) -> list[dict]:
 # Building the JSON response bodies in the common DataGEMS format
 #---------------------------------------------------------------------------
 def _cid(request: Request) -> str:
-    if not hasattr(request.state, "cid"):
-        request.state.cid = (request.headers.get("x-correlation-id") or "")[:64] or str(uuid.uuid4())
+    '''The request's correlation id, set by CorrelationMiddleware (read from the headers if it did not run)'''
+    if not getattr(request.state, "cid", None):
+        request.state.cid = correlation.get() or correlation.from_headers(request.headers)
     return request.state.cid
 
 
@@ -105,7 +108,8 @@ def _respond(request: Request, status: int, code: str, message: str, visibility:
         body["context"] = context
     if causes:
         body["causes"] = causes
-    return JSONResponse(body, status_code=status, headers={**(headers or {}), "X-Correlation-ID": cid})
+    # the headers are also set by the middleware, except for the 500s, which are sent outside it
+    return JSONResponse(body, status_code=status, headers={**(headers or {}), **correlation.response_headers(cid)})
 
 
 #----------------------------------------------------------------------------
@@ -117,7 +121,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(request: Request, exc: ApiError):
         if exc.status_code >= 500 or exc.status_code == 424:
-            logger.warning("[%s] %s: %s", _cid(request), exc.code, exc.log or exc.message)
+            logger.warning("%s: %s", exc.code, exc.log or exc.message)   # the log format adds the id
         return _respond(request, exc.status_code, exc.code, exc.message, exc.visibility,
                         exc.context, exc.causes, exc.detail)
 
@@ -139,5 +143,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception):
-        logger.error("[%s] unhandled exception", _cid(request), exc_info=exc)
+        token = correlation.use(_cid(request))   # this handler runs outside the middleware
+        logger.error("unhandled exception on %s %s", request.method, request.url.path, exc_info=exc)
+        correlation.reset(token)
         return _respond(request, 500, "INTERNAL_ERROR", "Unexpected error.")

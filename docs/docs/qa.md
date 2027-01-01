@@ -20,6 +20,7 @@ Automated tests are in the `up_api/test` folder of the code repository, and run 
 
 * `test_authorization.py` checks the permissions described in [Security](security.md#authorization): a `dg_user` on their own and on another user's data, a token without any DataGEMS role or without `realm_access`, a token for another audience, and the `dg_admin` and `dg_system` roles on the user and administrative endpoints
 * `test_errors.py` checks that errors follow the common format described in [Status & Error Codes](error-codes.md)
+* `test_correlation.py` checks the [correlation id](error-codes.md#correlation-id): which header is used, and that the id is in the errors, in the logs and in the calls to the DMM, also from the background keyword refresh
 
 The tests are run locally before a release. They are not run automatically on each push yet.
 

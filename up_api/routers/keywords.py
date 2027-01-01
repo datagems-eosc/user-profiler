@@ -13,7 +13,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends
 from ..resources.errors import ApiError, causes_from
 from fastapi.security import OAuth2PasswordBearer
 
-from ..resources import security
+from ..resources import correlation, security
 from ..resources.data_models import DMMQuery, MyKeywords, QueryEvent
 from ..resources.graph_helpers import load_user_profile
 from ..resources.LLM_helpers import generate_keywords_from_session
@@ -94,7 +94,8 @@ async def fetch_user_queries(token: str, user_id: str) -> list[DMMQuery]:
                     "operator": ["NLQ_Operator", "CDD_Operator"],
                     "limit": MAX_STORED_QUERIES,
                 },
-                headers={"Authorization": f"Bearer {token}"},
+                # the request's correlation id goes on to the DMM (x-tracking-correlation)
+                headers={"Authorization": f"Bearer {token}", **correlation.outgoing_headers()},
             )
     except httpx.HTTPError as exc:
         raise ApiError(502, "DMM_UNREACHABLE", "The DMM could not be reached.",
@@ -147,11 +148,12 @@ def _record_outcome(user_id: str, failed: bool) -> None:
 
 def _schedule_refresh(tasks: BackgroundTasks, user_id: str, token: str, query: str | None) -> None:
     '''
-    Runs a refresh after the response, and counts it as pending until it ends
+    Runs a refresh after the response, and counts it as pending until it ends.
+    The refresh keeps the correlation id of the request that started it
     '''
     with _state_lock:
         _refresh_state[user_id].scheduled += 1
-    tasks.add_task(_refresh_in_background, user_id, token, query)
+    tasks.add_task(_refresh_in_background, user_id, token, query, correlation.get())
 
 def _norm(text: str) -> str:
     '''collapses whitespace, so the notified text and the DMM one compare equal'''
@@ -271,11 +273,13 @@ async def _refresh(user_id: str, token: str, query: str | None = None) -> dict:
 
 
 # to track the refresh process 
-async def _refresh_in_background(user_id: str, token: str, query: str | None) -> None:
+async def _refresh_in_background(user_id: str, token: str, query: str | None, cid: str | None = None) -> None:
     '''
-    Runs the refresh after the 202 
+    Runs the refresh after the 202
         --> logs its outcome
+    Its logs and DMM calls carry `cid`, the correlation id of the request that started it
     '''
+    cid_token = correlation.use(cid)
     try:
         r = await refresh_user_keywords(user_id, token, query)
         logger.info("Refresh of %s: dmm=%s llm=%s added=%s refreshed=%s detail=%s",
@@ -285,6 +289,7 @@ async def _refresh_in_background(user_id: str, token: str, query: str | None) ->
     finally:
         with _state_lock:
             _refresh_state[user_id].scheduled -= 1
+        correlation.reset(cid_token)
 
 
 #=============================
